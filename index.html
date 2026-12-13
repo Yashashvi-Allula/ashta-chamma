@@ -1,0 +1,1317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ashta Chamma</title>
+<meta name="claude:search" content="A playable Ashta Chamma board game (also known as Chowka Bhara or Ashta Chemma) with a 5x5 Classic mode using four cowrie shells and a 7x7 Grand mode using six. Two to four players, each a person or a computer opponent, race four pawns along a spiral path to the centre Home, capturing rivals on the way.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Yatra+One&display=swap">
+<style>
+/* ============================================================
+   Layout: carved teak board on the left; turn, shells, players
+   and move log in a side column (stacked on phones).
+   A single committed look: lamp-lit rosewood, teak and brass.
+   ============================================================ */
+:root{
+  color-scheme: dark;
+  --night:#190d09;  --panel:#2b1a12;  --panel-2:#3a2418;
+  --line:#5d3b24;   --ink:#f7e9cd;    --muted:#c6a783;
+  --brass:#e6bc62;  --brass-deep:#a8782c;
+  --teak-1:#dcaa68; --teak-2:#c98f50;  --teak-3:#b47a41; --groove:#4a2812;
+  --cloth:#6e1d1b;  --cloth-2:#4f1312;
+  /* player colours */
+  --p0:#cf2a22; --p1:#f4b400; --p2:#0c8c66; --p3:#2c50c4;
+  --display:"Yatra One","Rockwell","Georgia",serif;
+  --body:"Mukta","Trebuchet MS",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100%;
+  font:15px/1.45 var(--body); color:var(--ink);
+  background:
+    radial-gradient(120% 80% at 50% -10%, #4a2a18 0%, transparent 60%),
+    var(--night);
+  background-color:var(--night);
+  background-repeat:no-repeat;   /* avoids a seam when the page is shorter than the screen */
+}
+[hidden]{display:none!important}
+button{font:inherit; color:inherit; cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #fff3c4; outline-offset:2px}
+
+.wrap{max-width:1180px; margin:0 auto; padding-block:10px 24px;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));}
+
+/* ---------- header ---------- */
+header{display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin-bottom:12px}
+h1{font:400 30px/1.1 var(--display); margin:0; color:var(--brass); letter-spacing:.01em; margin-right:auto}
+h1 small{font:500 13px var(--body); color:var(--muted); margin-left:10px; letter-spacing:0}
+.toolbar{display:flex; flex-wrap:wrap; gap:6px}
+.btn{
+  background:var(--panel-2); border:1px solid var(--line); border-radius:8px;
+  padding:6px 12px; font-weight:500; min-height:36px;
+}
+.btn:hover:not(:disabled){border-color:var(--brass)}
+.btn.primary{
+  background:linear-gradient(#f1cd78,#cf9a3d); color:#2a1503; border-color:#f6dc9c;
+  font-weight:700; box-shadow:0 3px 0 #7c5416;
+}
+.btn.primary:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 #7c5416}
+.btn:disabled{opacity:.45}
+
+/* ---------- setup screen ---------- */
+#setup{max-width:560px; margin:4vh auto 0}
+#setup p.lead{color:var(--muted); margin:0 0 16px}
+.seat{
+  display:grid; grid-template-columns:40px 1fr auto; gap:12px; align-items:center;
+  background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:8px;
+}
+.seat svg{width:40px; height:40px}
+.seat b{display:block; font-size:17px; line-height:1.2}
+.seat span{color:var(--muted); font-size:13px}
+.seg{display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden}
+.seg button{background:transparent; border:0; padding:6px 11px; min-height:36px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--brass); color:#2a1503; font-weight:700}
+.setup-actions{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:16px}
+.modepick{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-bottom:14px}
+.modepick>b{font-size:17px}
+#modeNote{color:var(--muted); font-size:13px; width:100%}
+#setupNote{color:#ffb59e}
+
+/* ---------- game layout ---------- */
+#game{display:grid; gap:16px; grid-template-columns:minmax(0,1fr) 340px; align-items:start}
+#boardCol{min-width:0; display:flex; justify-content:center}
+#side{display:flex; flex-direction:column; gap:12px; min-width:0}
+@media (max-width:860px){ #game{grid-template-columns:minmax(0,1fr)} }
+
+/* ---------- board ---------- */
+.board-frame{
+  width:100%; max-width:min(740px, calc(100vh - 90px)); min-width:0;
+  padding:2.6%; border-radius:16px; position:relative;
+  background:
+    repeating-linear-gradient(93deg, rgba(0,0,0,.16) 0 2px, transparent 2px 9px),
+    linear-gradient(135deg,#6b3a1c,#3d1f0e 55%,#5c3018);
+  box-shadow:0 18px 40px rgba(0,0,0,.55), inset 0 0 0 2px #8a552c;
+}
+@media (max-width:860px){ .board-frame{max-width:min(640px,100%)} }
+/* brass studs around the frame */
+.board-frame::before{
+  content:""; position:absolute; inset:.7%; border-radius:12px; pointer-events:none;
+  border:3px dotted var(--brass-deep);
+}
+.board{position:relative; width:100%; aspect-ratio:1/1; background:var(--groove)}
+/* --n (squares per side) and --cell (one square) are set by the active board mode */
+.cells{position:absolute; inset:0; display:grid; grid-template-columns:repeat(var(--n,7),1fr); grid-template-rows:repeat(var(--n,7),1fr)}
+.cell{position:relative; border:1px solid var(--groove); min-width:0; min-height:0}
+.cell::before{ /* wood grain */
+  content:""; position:absolute; inset:0;
+  background:repeating-linear-gradient(177deg, rgba(90,45,12,.13) 0 1px, transparent 1px 7px, rgba(255,230,180,.10) 7px 8px, transparent 8px 13px);
+}
+.cell.ring-0{background:var(--teak-1)}
+.cell.ring-1{background:var(--teak-2)}
+.cell.ring-2{background:var(--teak-3)}
+.cell.centre{background:var(--cloth)}
+.cell svg.deco{position:absolute; inset:0; width:100%; height:100%}
+
+/* ---------- pawns, markers, effects ---------- */
+.layer{position:absolute; inset:0; pointer-events:none}
+.pawn{
+  position:absolute; transform:translate(-50%,-50%); z-index:2;
+  transition:left var(--move,200ms) ease-in-out, top var(--move,200ms) ease-in-out,
+             width var(--move,200ms) ease, height var(--move,200ms) ease;
+}
+.pawn>svg{display:block; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 2px 1px rgba(30,10,0,.6))}
+.pawn.moving{z-index:6}
+.pawn.hop>svg{animation:hop var(--move,200ms) ease-in-out}
+.pawn.fly{z-index:7}
+.pawn.fly>svg{animation:fly var(--move,600ms) ease-in-out}
+.pawn.struck>svg{animation:struck var(--move,300ms) ease-in-out}
+.pawn.ready>svg{animation:ready 1s ease-in-out infinite; filter:drop-shadow(0 0 3px #fff6c9) drop-shadow(0 0 7px #ffd65c)}
+.pawn.ghost{opacity:.62; z-index:5}
+@keyframes hop{50%{transform:translateY(-22%) scale(1.16)}}
+@keyframes fly{50%{transform:translateY(-55%) scale(1.45) rotate(200deg)} 100%{transform:rotate(360deg)}}
+@keyframes struck{25%{transform:translateX(-18%) rotate(-18deg)}50%{transform:translateX(18%) rotate(18deg)}75%{transform:scale(1.25)}}
+@keyframes ready{50%{transform:scale(1.13)}}
+
+.hit{
+  position:absolute; width:var(--cell); height:var(--cell); border:0; padding:0; background:transparent;
+  pointer-events:auto; z-index:8; border-radius:8px;
+  box-shadow:inset 0 0 0 3px rgba(255,240,180,.95);
+}
+.hit:hover{background:rgba(255,240,180,.18)}
+.mark{position:absolute; width:var(--cell); height:var(--cell); z-index:4}
+.mark::after{content:""; position:absolute; inset:34%; border-radius:50%; background:rgba(255,246,205,.85); box-shadow:0 0 0 2px var(--groove)}
+.mark.capture::after{inset:6%; background:transparent; border:3px dashed #a40d08; box-shadow:0 0 0 2px #ffe8b0}
+.mark.focus::after{inset:8%; background:rgba(255,246,205,.45); border:3px solid #fff6cd}
+.mark.capture.focus::after{border:4px solid #a40d08; background:rgba(207,42,34,.3)}
+.trail{position:absolute; width:4%; height:4%; border-radius:50%; transform:translate(-50%,-50%); background:#fff6cd; box-shadow:0 0 0 2px var(--groove); z-index:3}
+
+.burst{position:absolute; width:var(--cell); height:var(--cell); z-index:9; pointer-events:none}
+.burst::before,.burst::after{content:""; position:absolute; inset:0; border-radius:50%; border:4px solid #fff0b0; animation:burst var(--fx,600ms) ease-out forwards}
+.burst::after{border-color:#e03a1c; animation-delay:calc(var(--fx,600ms) * .18)}
+@keyframes burst{from{transform:scale(.2); opacity:1} to{transform:scale(2.1); opacity:0}}
+.toast{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:10; pointer-events:none;
+  font:400 clamp(20px,5vw,34px)/1.15 var(--display); text-align:center; width:max-content; max-width:90%;
+  background:rgba(32,13,6,.93); color:#ffe6a3; border:2px solid var(--brass); border-radius:12px; padding:8px 20px;
+}
+
+/* ---------- side panel ---------- */
+.card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px}
+.turn{display:flex; gap:10px; align-items:center; min-height:52px}
+.turn svg{width:36px; height:36px; flex:none}
+.turn>div{min-width:0}
+#turnName{font:400 20px/1.2 var(--display)}
+#status{color:var(--muted); font-size:14px}
+.tray{
+  position:relative; height:172px; border-radius:10px; overflow:hidden; margin:10px 0;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 40%, rgba(0,0,0,.35)),
+    repeating-linear-gradient(45deg, rgba(255,210,130,.07) 0 2px, transparent 2px 8px),
+    repeating-linear-gradient(-45deg, rgba(0,0,0,.12) 0 2px, transparent 2px 8px),
+    var(--cloth);
+  border:3px double var(--brass-deep);
+}
+.shell{position:absolute; width:52px; height:66px; margin:-33px 0 0 -26px}
+.shell svg{width:100%; height:100%; overflow:visible; filter:drop-shadow(0 4px 3px rgba(0,0,0,.5))}
+.shell .face-down,.shell.down .face-up{display:none}
+.shell.down .face-down{display:inline}
+.rollrow{display:flex; gap:12px; align-items:center}
+#rollBtn{flex:1; font-size:17px; min-height:48px}
+#rollValue{font:400 38px/1 var(--display); color:var(--brass); min-width:2ch; text-align:center; font-variant-numeric:tabular-nums}
+#rollSub{font-size:12px; color:var(--muted); text-align:center; min-height:1.4em; margin-top:4px}
+
+.players{display:grid; gap:6px}
+.badge{display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:10px; align-items:center;
+  padding:6px 8px; border-radius:9px; border:2px solid transparent; background:var(--panel-2)}
+.badge.active{border-color:var(--brass)}
+.badge>svg{width:30px; height:30px}
+.badge b{display:block; line-height:1.2}
+.badge small{display:block; color:var(--muted); font-size:12px; line-height:1.3; font-variant-numeric:tabular-nums}
+.lock{display:flex; align-items:center; gap:4px; font-size:12px; color:var(--muted)}
+.lock svg{width:20px; height:20px}
+.lock.open{color:#9ee0a8}
+
+#log{list-style:none; margin:6px 0 0; padding:0; max-height:220px; overflow-y:auto; font-size:13px}
+#log li{display:flex; gap:8px; padding:4px 0; border-top:1px solid rgba(255,220,170,.12)}
+#log i{flex:none; width:9px; height:9px; border-radius:50%; margin-top:5px}
+#log li.big{font-weight:700}
+h2{font:400 17px var(--display); margin:0; color:var(--brass)}
+
+/* ---------- dialogs ---------- */
+dialog{
+  color:var(--ink); background:var(--panel); border:2px solid var(--brass-deep); border-radius:14px;
+  padding:20px; width:min(560px, calc(100% - 32px)); max-height:calc(100% - 32px);
+}
+dialog::backdrop{background:rgba(12,5,2,.72)}
+dialog h2{font-size:24px; margin-bottom:10px}
+dialog h3{margin:14px 0 4px; font-size:15px; color:var(--brass)}
+dialog ul{margin:4px 0; padding-left:20px}
+dialog .actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; justify-content:flex-end}
+.modes{width:100%; border-collapse:collapse; font-size:13px; line-height:1.35; margin-top:4px}
+.modes th,.modes td{border-top:1px solid var(--line); padding:5px 6px; text-align:left; vertical-align:top}
+.modes thead th{color:var(--brass); border-top:0}
+.diagrams{display:flex; flex-wrap:wrap; gap:14px; justify-content:center; margin:10px 0}
+.diagrams figure{margin:0; width:min(232px,100%); text-align:center; padding:6px; border:2px solid transparent; border-radius:8px}
+.diagrams figure.current{border-color:var(--brass)}
+.diagrams svg{display:block; width:100%}
+.diagrams figcaption{font-size:13px; margin-top:4px}
+#winDlg{text-align:center; overflow:hidden}
+#winDlg .actions{justify-content:center; position:relative}
+#winPawn svg{width:84px; height:84px}
+#winTitle{font-size:32px}
+.petal{position:absolute; top:-14px; width:10px; height:14px; border-radius:50% 50% 50% 0; animation:petal linear forwards; pointer-events:none}
+@keyframes petal{to{transform:translate(var(--dx),520px) rotate(720deg); opacity:.2}}
+
+/* phones: compact header, shells and Roll button side by side so both stay on screen */
+@media (max-width:520px){
+  header{gap:8px; margin-bottom:10px}
+  h1{font-size:25px}
+  h1 small{display:none}
+  .toolbar{width:100%}
+  .toolbar .btn{padding:4px 9px; font-size:14px}
+  .controls{display:grid; grid-template-columns:minmax(0,1fr) 112px; gap:10px; align-items:center; margin-top:8px}
+  .tray{height:116px; margin:0}
+  .shell{width:36px; height:46px; margin:-23px 0 0 -18px}
+  .rollrow{flex-direction:column; gap:6px}
+  #rollBtn{width:100%; font-size:15px; line-height:1.2; padding-inline:6px}
+  #rollValue{font-size:30px}
+  .turn{min-height:44px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .pawn.ready>svg,.pawn.hop>svg,.pawn.fly>svg,.pawn.struck>svg{animation:none}
+  .petal{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Ashta Chamma<small id="tagline">six cowries, one spiral home</small></h1>
+    <div class="seg" id="modeBar" role="group" aria-label="Board mode">
+      <button type="button" data-mode="5" title="5x5 Classic">5x5</button>
+      <button type="button" data-mode="7" title="7x7 Grand">7x7</button>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="helpBtn" type="button">How to play</button>
+      <button class="btn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
+      <button class="btn" id="speedBtn" type="button">Speed 1x</button>
+      <button class="btn" id="restartBtn" type="button" hidden>Restart</button>
+    </div>
+  </header>
+
+  <!-- Setup screen -->
+  <section id="setup">
+    <p class="lead">Choose who sits at each side of the board. You need two to four players. People share this screen and take turns.</p>
+    <div class="modepick">
+      <b id="modeLabel">Board mode</b>
+      <div class="seg" id="modePick" role="group" aria-labelledby="modeLabel">
+        <button type="button" data-mode="5">5x5 Classic</button>
+        <button type="button" data-mode="7">7x7 Grand</button>
+      </div>
+      <span id="modeNote"></span>
+    </div>
+    <div id="seats"></div>
+    <div class="setup-actions">
+      <button class="btn primary" id="startBtn" type="button">Start game</button>
+      <span id="setupNote" role="status"></span>
+    </div>
+  </section>
+
+  <!-- Game screen -->
+  <main id="game" hidden>
+    <div id="boardCol">
+      <div class="board-frame">
+        <div class="board" id="board">
+          <div class="cells" id="cells"></div>
+          <div class="layer" id="markLayer"></div>
+          <div class="layer" id="pawnLayer"></div>
+          <div class="layer" id="hitLayer"></div>
+          <div class="layer" id="fxLayer"></div>
+        </div>
+      </div>
+    </div>
+    <aside id="side">
+      <section class="card">
+        <div class="turn"><span id="turnIcon"></span><div><div id="turnName"></div><div id="status" role="status" aria-live="polite"></div></div></div>
+        <div class="controls">
+          <div class="tray" id="tray" aria-hidden="true"></div>
+          <div>
+            <div class="rollrow">
+              <button class="btn primary" id="rollBtn" type="button">Roll the cowries</button>
+              <div id="rollValue" aria-label="Last roll">-</div>
+            </div>
+            <div id="rollSub"></div>
+          </div>
+        </div>
+      </section>
+      <section class="card players" id="players" aria-label="Players"></section>
+      <section class="card"><h2>Move log</h2><ol id="log"></ol></section>
+    </aside>
+  </main>
+</div>
+
+<dialog id="helpDlg" aria-labelledby="helpTitle">
+  <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+  <p>Be the first to bring all four of your pawns into the centre Home.</p>
+  <h3>The two boards</h3>
+  <table class="modes">
+    <thead><tr><th></th><th scope="col">5x5 Classic</th><th scope="col">7x7 Grand</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Cowries</th><td>4 shells</td><td>6 shells</td></tr>
+      <tr><th scope="row">Rolls</th><td>1 to 4 = shells mouth up (4 is <b>Chamma</b>). None up = <b>Ashta</b>, 8.</td><td>1 to 6 = shells mouth up. None up = <b>Bara</b>, 12.</td></tr>
+      <tr><th scope="row">Extra roll</th><td>4 or 8</td><td>6 or 12</td></tr>
+      <tr><th scope="row">Turn void</th><td>Third 4 or 8 in a row</td><td>Third 6 or 12 in a row</td></tr>
+      <tr><th scope="row">X squares</th><td>4, the starting Homes</td><td>12</td></tr>
+      <tr><th scope="row">Path</th><td>Outer anti-clockwise, inner clockwise, Home</td><td>Outer anti-clockwise, middle clockwise, inner anti-clockwise, Home</td></tr>
+    </tbody>
+  </table>
+  <h3>The paths</h3>
+  <p>These are for the player at the bottom; the others are the same path turned.</p>
+  <div class="diagrams">
+    <figure data-mode="5"><svg id="path5" viewBox="0 0 50 50" role="img" aria-label="5x5 path of the bottom player"></svg><figcaption>5x5 Classic, 25 squares</figcaption></figure>
+    <figure data-mode="7"><svg id="path7" viewBox="0 0 70 70" role="img" aria-label="7x7 path of the bottom player"></svg><figcaption>7x7 Grand, 49 squares</figcaption></figure>
+  </div>
+  <h3>Both boards</h3>
+  <ul>
+    <li>Move one pawn by the whole roll. If no pawn can move, the turn passes (after an extra-roll number you still roll again).</li>
+    <li>Land on an opponent on a plain square and their pawns there go back to their start. You earn another roll.</li>
+    <li>A roll that earns an extra roll and also captures gives one extra roll, not two.</li>
+    <li>On squares marked X, nobody can be captured and any number of pawns may share.</li>
+    <li><b>Kill to enter:</b> until you have captured once, your pawns keep circling the outer ring. The padlock beside your name shows this.</li>
+    <li>Home needs an exact roll.</li>
+  </ul>
+  <h3>Keys</h3>
+  <p>R rolls. 1 to 4 moves that pawn.</p>
+  <div class="actions"><button class="btn primary" type="button" data-close>Back to the board</button></div>
+</dialog>
+
+<dialog id="modeDlg" aria-labelledby="modeTitle">
+  <h2 id="modeTitle"></h2>
+  <p>The current match will be cleared and a new one starts with the same players.</p>
+  <div class="actions">
+    <button class="btn" type="button" data-close>Keep playing</button>
+    <button class="btn primary" type="button" id="switchBtn">Switch board</button>
+  </div>
+</dialog>
+
+<dialog id="restartDlg" aria-labelledby="restartTitle">
+  <h2 id="restartTitle">Restart the game?</h2>
+  <p>The current board will be cleared.</p>
+  <div class="actions">
+    <button class="btn" type="button" data-close>Keep playing</button>
+    <button class="btn" type="button" id="newSetupBtn">Change players</button>
+    <button class="btn primary" type="button" id="againBtn">Restart, same players</button>
+  </div>
+</dialog>
+
+<dialog id="winDlg" aria-labelledby="winTitle">
+  <div id="winPawn"></div>
+  <h2 id="winTitle"></h2>
+  <p id="winText"></p>
+  <div class="actions">
+    <button class="btn" type="button" id="winSetupBtn">Change players</button>
+    <button class="btn primary" type="button" id="rematchBtn">Rematch</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+/* =================================================================
+   1. BOARD MODES AND HARDCODED PATHS
+   Squares are [row, col], with [0,0] at the top left.
+
+   7x7 paths have 49 squares:
+     index 0-23  outer ring, anti-clockwise (index 0 = starting Home)
+     index 24-39 middle ring, clockwise
+     index 40-47 inner ring, anti-clockwise
+     index 48    centre Home
+   The hop from index 47 into the centre is diagonal. A walk over all
+   49 squares that starts on a side Home cannot be all straight steps.
+
+   5x5 paths have 25 squares, every step straight:
+     index 0-15  outer ring, anti-clockwise (index 0 = starting Home)
+     index 16-23 inner ring, clockwise
+     index 24    centre Home
+================================================================= */
+const PATHS_7 = [
+  /* seat 0: bottom */
+  [[6,3],[6,4],[6,5],[6,6],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,5],[0,4],[0,3],[0,2],[0,1],[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[6,1],[6,2],
+   [5,2],[5,1],[4,1],[3,1],[2,1],[1,1],[1,2],[1,3],[1,4],[1,5],[2,5],[3,5],[4,5],[5,5],[5,4],[5,3],
+   [4,3],[4,4],[3,4],[2,4],[2,3],[2,2],[3,2],[4,2],[3,3]],
+  /* seat 1: right */
+  [[3,6],[2,6],[1,6],[0,6],[0,5],[0,4],[0,3],[0,2],[0,1],[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[6,6],[5,6],[4,6],
+   [4,5],[5,5],[5,4],[5,3],[5,2],[5,1],[4,1],[3,1],[2,1],[1,1],[1,2],[1,3],[1,4],[1,5],[2,5],[3,5],
+   [3,4],[2,4],[2,3],[2,2],[3,2],[4,2],[4,3],[4,4],[3,3]],
+  /* seat 2: top */
+  [[0,3],[0,2],[0,1],[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[6,6],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,5],[0,4],
+   [1,4],[1,5],[2,5],[3,5],[4,5],[5,5],[5,4],[5,3],[5,2],[5,1],[4,1],[3,1],[2,1],[1,1],[1,2],[1,3],
+   [2,3],[2,2],[3,2],[4,2],[4,3],[4,4],[3,4],[2,4],[3,3]],
+  /* seat 3: left */
+  [[3,0],[4,0],[5,0],[6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[6,6],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,5],[0,4],[0,3],[0,2],[0,1],[0,0],[1,0],[2,0],
+   [2,1],[1,1],[1,2],[1,3],[1,4],[1,5],[2,5],[3,5],[4,5],[5,5],[5,4],[5,3],[5,2],[5,1],[4,1],[3,1],
+   [3,2],[4,2],[4,3],[4,4],[3,4],[2,4],[2,3],[2,2],[3,3]]
+];
+const PATHS_5 = [
+  /* seat 0: bottom */
+  [[4,2],[4,3],[4,4],[3,4],[2,4],[1,4],[0,4],[0,3],[0,2],[0,1],[0,0],[1,0],[2,0],[3,0],[4,0],[4,1],
+   [3,1],[2,1],[1,1],[1,2],[1,3],[2,3],[3,3],[3,2],[2,2]],
+  /* seat 1: right */
+  [[2,4],[1,4],[0,4],[0,3],[0,2],[0,1],[0,0],[1,0],[2,0],[3,0],[4,0],[4,1],[4,2],[4,3],[4,4],[3,4],
+   [3,3],[3,2],[3,1],[2,1],[1,1],[1,2],[1,3],[2,3],[2,2]],
+  /* seat 2: top */
+  [[0,2],[0,1],[0,0],[1,0],[2,0],[3,0],[4,0],[4,1],[4,2],[4,3],[4,4],[3,4],[2,4],[1,4],[0,4],[0,3],
+   [1,3],[2,3],[3,3],[3,2],[3,1],[2,1],[1,1],[1,2],[2,2]],
+  /* seat 3: left */
+  [[2,0],[3,0],[4,0],[4,1],[4,2],[4,3],[4,4],[3,4],[2,4],[1,4],[0,4],[0,3],[0,2],[0,1],[0,0],[1,0],
+   [1,1],[1,2],[1,3],[2,3],[3,3],[3,2],[3,1],[2,1],[2,2]]
+];
+
+/* Everything that differs between the two boards lives here.
+   odds = chance of each roll with fair shells.
+   arrows = "row,col" -> rotation of the flow chevrons (0 = pointing right).
+   shellSpots = resting places in the tray, in percent. */
+const MODES = {
+  5: {
+    name:"5x5 Classic", tagline:"four cowries, one spiral home",
+    size:5, paths:PATHS_5, outerLen:16, home:24, centre:"2,2",
+    safe:new Set(["0,2","2,4","4,2","2,0"]),
+    shells:4, zero:8, zeroName:"Ashta", bonus:[4,8],
+    odds:{1:4/16, 2:6/16, 3:4/16, 4:1/16, 8:1/16},
+    ringStarts:[16], ringNames:["outer ring","inner ring"],
+    shellSpots:[[30,30],[70,28],[29,72],[71,71]],
+    arrows:{ "0,0":90, "4,0":0, "4,4":270, "0,4":180,     // outer: anti-clockwise
+             "1,1":0, "1,3":90, "3,3":180, "3,1":270 }    // inner: clockwise
+  },
+  7: {
+    name:"7x7 Grand", tagline:"six cowries, one spiral home",
+    size:7, paths:PATHS_7, outerLen:24, home:48, centre:"3,3",
+    safe:new Set(["0,3","3,6","6,3","3,0",  "1,1","1,5","5,5","5,1",  "2,3","3,4","4,3","3,2"]),
+    shells:6, zero:12, zeroName:"Bara", bonus:[6,12],
+    odds:{1:6/64, 2:15/64, 3:20/64, 4:15/64, 5:6/64, 6:1/64, 12:1/64},
+    ringStarts:[24,40], ringNames:["outer ring","middle ring","inner ring"],
+    shellSpots:[[18,30],[50,27],[82,31],[19,72],[51,74],[81,70]],
+    arrows:{ "0,0":90, "6,0":0, "6,6":270, "0,6":180,     // outer: anti-clockwise
+             "1,3":0, "3,5":90, "5,3":180, "3,1":270,     // middle: clockwise
+             "2,2":90, "4,2":0, "4,4":270, "2,4":180 }    // inner: anti-clockwise
+  }
+};
+const PAWNS = 4;
+const NAMES = ["Kumkum","Haldi","Mor","Neel"];
+const COLOR_WORDS = ["vermilion red","turmeric yellow","peacock green","indigo blue"];
+const SIDES = ["Bottom","Right","Top","Left"];
+const HEX = ["#cf2a22","#f4b400","#0c8c66","#2c50c4"];
+const INK = ["#ffffff","#2b1600","#ffffff","#ffffff"];
+
+const keyOf = sq => sq[0] + "," + sq[1];
+/* `R` is always a MODES entry */
+const rulesOf = game => MODES[game.mode];
+const isSafe = (R, sq) => R.safe.has(keyOf(sq));
+const isCentre = (R, sq) => keyOf(sq) === R.centre;
+const isBonusRoll = (R, r) => R.bonus.includes(r);
+
+/* =================================================================
+   2. RULES ENGINE (pure functions, no DOM)
+   A "game" is { mode:5|7, players:[{seat,type,pawns:[idx],unlocked,captures}], ... }
+================================================================= */
+function newGame(types, mode = 7){     // types: array of 4 of "human" | "ai" | "off"
+  const players = types
+    .map((type, seat) => ({seat, type, pawns:Array(PAWNS).fill(0), unlocked:false, captures:0}))
+    .filter(p => p.type !== "off");
+  return {mode, players, turn:0, phase:"roll", roll:null, streak:0, winner:null, started:false};
+}
+
+/** Squares walked by a pawn (list of path indices), or null if the move is illegal. */
+function walk(R, pawnIndex, unlocked, roll){
+  if (pawnIndex >= R.home) return null;
+  if (unlocked && pawnIndex + roll > R.home) return null;       // exact roll into Home
+  const steps = [];
+  for (let s = 1; s <= roll; s++){
+    // A locked pawn keeps circling the outer ring.
+    steps.push(unlocked ? pawnIndex + s : (pawnIndex + s) % R.outerLen);
+  }
+  return steps;
+}
+
+/** All legal moves for player number `pi` with this roll. */
+function legalMoves(game, pi, roll){
+  const R = rulesOf(game), me = game.players[pi], moves = [];
+  me.pawns.forEach((from, pawn) => {
+    const steps = walk(R, from, me.unlocked, roll);
+    if (!steps) return;
+    const to = steps[steps.length - 1];
+    const square = R.paths[me.seat][to];
+    const captures = [];
+    if (!isSafe(R, square) && !isCentre(R, square)){
+      game.players.forEach((op, oi) => {
+        if (oi === pi) return;
+        op.pawns.forEach((idx, j) => {
+          if (keyOf(R.paths[op.seat][idx]) === keyOf(square)) captures.push({player:oi, pawn:j});
+        });
+      });
+    }
+    moves.push({pawn, from, to, steps, square, captures});
+  });
+  return moves;
+}
+
+/** Apply a move to the game state (mutates). */
+function applyMove(game, pi, move){
+  const me = game.players[pi];
+  me.pawns[move.pawn] = move.to;
+  const unlockedNow = move.captures.length > 0 && !me.unlocked;
+  move.captures.forEach(c => { game.players[c.player].pawns[c.pawn] = 0; });
+  if (move.captures.length){ me.unlocked = true; me.captures += move.captures.length; }
+  const home = rulesOf(game).home;
+  const won = me.pawns.every(p => p === home);
+  return {unlockedNow, won, reachedHome: move.to === home};
+}
+
+function cloneGame(game){
+  return {...game, players: game.players.map(p => ({...p, pawns:p.pawns.slice()}))};
+}
+
+/* =================================================================
+   3. COMPUTER PLAYER
+   Scores each legal move: captures first, then safety, then progress.
+================================================================= */
+/** Chance that some opponent can capture on `square` with their next roll. */
+function dangerAt(game, pi, square){
+  const R = rulesOf(game);
+  if (isSafe(R, square) || isCentre(R, square)) return 0;
+  const target = keyOf(square);
+  let escape = 1;
+  game.players.forEach((op, oi) => {
+    if (oi === pi) return;
+    let hit = 0;
+    for (const r in R.odds){
+      const reaches = op.pawns.some(idx => {
+        const steps = walk(R, idx, op.unlocked, +r);
+        return steps && keyOf(R.paths[op.seat][steps[steps.length - 1]]) === target;
+      });
+      if (reaches) hit += R.odds[r];
+    }
+    escape *= 1 - hit;
+  });
+  return 1 - escape;
+}
+
+/** Puts progress on either board onto the same 0-48 scale. */
+const progressScale = R => 48 / R.home;
+
+/** Expected value lost to captures on the opponents' next rolls. */
+function exposure(game, pi){
+  const R = rulesOf(game), me = game.players[pi], seen = new Map();
+  me.pawns.forEach(idx => {
+    if (idx >= R.home) return;
+    const sq = R.paths[me.seat][idx], k = keyOf(sq);
+    const value = 12 + (me.unlocked ? idx * progressScale(R) : 3);   // a locked pawn loses little ground
+    if (!seen.has(k)) seen.set(k, {sq, value:0});
+    seen.get(k).value += value;
+  });
+  let total = 0;
+  seen.forEach(({sq, value}) => { total += dangerAt(game, pi, sq) * value; });
+  return total;
+}
+
+function scoreMove(game, pi, move){
+  const R = rulesOf(game), scale = progressScale(R);
+  const me = game.players[pi];
+  const after = cloneGame(game);
+  const result = applyMove(after, pi, move);
+  if (result.won) return 1e6;
+
+  let score = 0;
+  if (move.captures.length){
+    score += 50;
+    move.captures.forEach(c => {
+      const victim = game.players[c.player];
+      score += 8 + (victim.unlocked ? victim.pawns[c.pawn] * scale : 3);
+    });
+    if (result.unlockedNow) score += 80;            // opens the inner rings
+  }
+  if (result.reachedHome) score += 55;
+  score += (exposure(game, pi) - exposure(after, pi)) * 1.1;   // escape / avoid danger
+  const fromSafe = isSafe(R, R.paths[me.seat][move.from]);
+  if (isSafe(R, move.square)) score += fromSafe ? 4 : 10;         // head for an X
+
+  if (after.players[pi].unlocked){
+    if (me.unlocked){
+      score += (move.to - move.from) * scale * 0.6;
+      // bonus for turning into each new ring
+      R.ringStarts.forEach((start, i) => { if (move.from < start && move.to >= start) score += i ? 8 : 14; });
+    }
+  }
+  // Prefer squares from which an opponent can be hit next turn (vital while locked).
+  if (move.to < R.home){
+    let chance = 0;
+    const mine = after.players[pi];
+    for (const r in R.odds){
+      const steps = walk(R, move.to, mine.unlocked, +r);
+      if (!steps) continue;
+      const sq = R.paths[mine.seat][steps[steps.length - 1]];
+      if (isSafe(R, sq) || isCentre(R, sq)) continue;
+      if (after.players.some((op, oi) => oi !== pi && op.pawns.some(i => keyOf(R.paths[op.seat][i]) === keyOf(sq))))
+        chance += R.odds[r];
+    }
+    score += chance * (mine.unlocked ? 8 : 24);
+  }
+  return score;
+}
+
+function chooseAIMove(game, pi, moves){
+  let best = null, bestScore = -Infinity;
+  moves.forEach(m => {
+    const s = scoreMove(game, pi, m) + Math.random() * 0.5;    // tiny tie-break
+    if (s > bestScore){ best = m; bestScore = s; }
+  });
+  return best;
+}
+
+/* =================================================================
+   4. SETTINGS AND SYNTHESIZED AUDIO (Web Audio API)
+================================================================= */
+const settings = {muted:false, speed:1, mode:7, types:["human","off","ai","off"]};
+try { Object.assign(settings, JSON.parse(localStorage.getItem("ashta-settings") || "{}")); } catch (e) {}
+function saveSettings(){ try { localStorage.setItem("ashta-settings", JSON.stringify(settings)); } catch (e) {} }
+
+const Sound = {
+  ctx:null, noise:null,
+  /** Browsers only allow audio after a click or key press, so call this from one. */
+  unlock(){
+    try {
+      if (!this.ctx){
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+        const len = Math.floor(this.ctx.sampleRate * 0.2);
+        this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = this.noise.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      }
+      if (this.ctx.state === "suspended") this.ctx.resume();
+    } catch (e) {}
+  },
+  ready(){ return this.ctx && !settings.muted; },
+  tone(freq, start, dur, gain, type = "sine", endFreq){
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain(), t = c.currentTime + start;
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  },
+  click(start, freq, gain){           // a short filtered noise burst
+    const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + start;
+    s.buffer = this.noise;
+    f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 6;
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+    s.connect(f).connect(g).connect(c.destination);
+    s.start(t); s.stop(t + 0.06);
+  },
+  rattle(seconds, shellCount){       // fewer shells, sparser rattle
+    if (!this.ready()) return;
+    const n = Math.round((10 + seconds * 16) * shellCount / 6);
+    for (let i = 0; i < n; i++){
+      this.click(Math.random() * seconds * 0.85, 1800 + Math.random() * 3200, 0.14 + Math.random() * 0.22);
+    }
+    for (let i = 0; i < 6; i++) this.click(seconds * 0.82 + i * 0.022, 1500 + Math.random() * 1500, 0.3);
+  },
+  tap(){ if (!this.ready()) return; this.tone(230, 0, 0.09, 0.2, "triangle", 130); this.click(0, 900, 0.18); },
+  chime(){ if (!this.ready()) return; [880, 1318.5, 1760, 2637].forEach((f, i) => this.tone(f, i * 0.06, 0.7, 0.13 - i * 0.02)); },
+  home(){ if (!this.ready()) return; [587, 880].forEach((f, i) => this.tone(f, i * 0.1, 0.4, 0.14, "triangle")); },
+  fanfare(){
+    if (!this.ready()) return;
+    [[523,0],[659,.14],[784,.28],[1047,.42],[784,.62],[1047,.76]].forEach(([f, t], i) => {
+      const d = i === 5 ? 0.9 : 0.2;
+      this.tone(f, t, d, 0.16, "triangle");
+      this.tone(f / 2, t, d, 0.08, "sine");
+    });
+  }
+};
+
+/* =================================================================
+   5. DRAWING HELPERS
+================================================================= */
+const $ = id => document.getElementById(id);
+const el = (cls, parent, tag = "div") => {
+  const e = document.createElement(tag); e.className = cls; if (parent) parent.appendChild(e); return e;
+};
+let R = MODES[7];          // rules of the board on screen
+let CELL = 100 / R.size;   // one square, as a percentage of the board
+const centreOf = sq => ({x:(sq[1] + 0.5) * CELL, y:(sq[0] + 0.5) * CELL});
+
+/** Each player's pawn has its own outline as well as its own colour. */
+function pawnSVG(seat, label){
+  const shapes = [
+    '<circle cx="20" cy="20" r="17"/>',
+    '<rect x="4" y="4" width="32" height="32" rx="8"/>',
+    '<path d="M20 1.5 L38.5 20 L20 38.5 L1.5 20 Z" stroke-linejoin="round"/>',
+    '<path d="M11 4 H29 L38 20 L29 36 H11 L2 20 Z" stroke-linejoin="round"/>'
+  ];
+  return `<svg viewBox="0 0 40 40" aria-hidden="true">
+    <g fill="${HEX[seat]}" stroke="#fff4d6" stroke-width="2.6">${shapes[seat]}</g>
+    <circle cx="20" cy="20" r="10.5" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="2"/>
+    <ellipse cx="15" cy="13" rx="5" ry="3" fill="rgba(255,255,255,.4)"/>
+    ${label ? `<text x="20" y="26.5" text-anchor="middle" font-size="18" font-weight="700" font-family="Mukta, sans-serif" fill="${INK[seat]}">${label}</text>` : ""}
+  </svg>`;
+}
+
+function lockSVG(open){
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+    <rect x="5" y="11" width="14" height="10" rx="2" fill="${open ? "none" : "currentColor"}"/>
+    <path d="${open ? "M8 11V7a4 4 0 0 1 7.7-1.5" : "M8 11V7a4 4 0 0 1 8 0v4"}"/></svg>`;
+}
+
+/* ---- board ---- */
+function buildBoard(){
+  const cells = $("cells"), last = R.size - 1;
+  cells.innerHTML = "";
+  $("board").style.setProperty("--n", R.size);
+  $("board").style.setProperty("--cell", CELL + "%");
+  for (let r = 0; r < R.size; r++){
+    for (let c = 0; c < R.size; c++){
+      const sq = [r, c];
+      const ring = Math.min(r, c, last - r, last - c);
+      const cell = el(isCentre(R, sq) ? "cell centre" : "cell ring-" + ring, cells);
+      let art = "";
+      if (isCentre(R, sq)) art = homeArt();
+      else {
+        const seat = R.paths.findIndex(p => keyOf(p[0]) === keyOf(sq));
+        if (seat >= 0){
+          art += `<rect x="3" y="3" width="94" height="94" rx="6" fill="${HEX[seat]}" fill-opacity=".34" stroke="${HEX[seat]}" stroke-width="7"/>`;
+        }
+        if (isSafe(R, sq)){
+          art += `<g stroke-linecap="round" fill="none">
+              <path d="M16 16 L84 84 M84 16 L16 84" stroke="#4a2812" stroke-width="9"/>
+              <path d="M16 16 L84 84 M84 16 L16 84" stroke="#ffe3a0" stroke-width="3.2"/></g>
+            <path d="M50 38 L62 50 L50 62 L38 50Z" fill="#ffe3a0" stroke="#4a2812" stroke-width="3"/>`;
+        } else if (!flowArrow(r, c)){
+          // small kolam dots
+          art += `<g fill="#4a2812" fill-opacity=".38"><circle cx="50" cy="41" r="3"/><circle cx="59" cy="50" r="3"/><circle cx="50" cy="59" r="3"/><circle cx="41" cy="50" r="3"/></g>`;
+        }
+        art += flowArrow(r, c);
+      }
+      cell.innerHTML = `<svg class="deco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${art}</svg>`;
+    }
+  }
+}
+
+/** Faint chevrons at ring corners show which way each ring flows. */
+function flowArrow(r, c){
+  const a = R.arrows[r + "," + c];
+  if (a === undefined) return "";
+  return `<g transform="rotate(${a} 50 50)" fill="none" stroke="#3a1c08" stroke-opacity=".62" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M55 20 L73 32 L55 44" transform="translate(0 18)"/><path d="M27 20 L45 32 L27 44" transform="translate(0 18)"/></g>`;
+}
+
+function homeArt(){
+  let petals = "";
+  for (let i = 0; i < 8; i++){
+    petals += `<path transform="rotate(${i * 45} 50 50)" d="M50 10 C62 22 62 34 50 46 C38 34 38 22 50 10Z" fill="${i % 2 ? "#e6bc62" : "#f08a24"}" stroke="#3a1206" stroke-width="1.5"/>`;
+  }
+  return `<rect x="4" y="4" width="92" height="92" fill="none" stroke="#e6bc62" stroke-width="3"/>
+    <path d="M50 4 L96 50 L50 96 L4 50Z" fill="none" stroke="#e6bc62" stroke-width="2"/>
+    ${petals}<circle cx="50" cy="50" r="12" fill="#ffe3a0" stroke="#3a1206" stroke-width="2"/><circle cx="50" cy="50" r="4" fill="#a8321f"/>`;
+}
+
+/* ---- cowries ---- */
+function shellSVG(){
+  const body = "M26 3 C42 4 50 20 50 34 C50 52 39 63 26 63 C13 63 2 52 2 34 C2 20 10 4 26 3Z";
+  let teeth = "";
+  for (let y = 16; y <= 50; y += 5.7) teeth += `M20 ${y}h5 M27 ${y + 1.5}h5 `;
+  return `<svg viewBox="0 0 52 66">
+    <g class="face-up">
+      <path d="${body}" fill="#f6e9c9" stroke="#8d6a3e" stroke-width="1.5"/>
+      <path d="M26 9 C33 22 30 44 27 58 C22 44 19 22 26 9Z" fill="#4a2410"/>
+      <path d="${teeth}" stroke="#f6e9c9" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g class="face-down">
+      <path d="${body}" fill="#d9bd87" stroke="#7c5a30" stroke-width="1.5"/>
+      <ellipse cx="26" cy="32" rx="17" ry="23" fill="#e9d3a2"/>
+      <ellipse cx="19" cy="20" rx="6" ry="10" fill="#fff6df" opacity=".8" transform="rotate(25 19 20)"/>
+      <g fill="#9a6c34" opacity=".75"><circle cx="31" cy="24" r="2.6"/><circle cx="36" cy="38" r="2"/><circle cx="23" cy="44" r="3"/><circle cx="17" cy="35" r="1.6"/><circle cx="30" cy="52" r="1.6"/></g>
+    </g>
+  </svg>`;
+}
+function buildShells(){
+  const tray = $("tray"); tray.innerHTML = "";
+  return R.shellSpots.map(([x, y], i) => {
+    const s = el("shell" + (i % 2 ? " down" : ""), tray);
+    s.style.left = x + "%"; s.style.top = y + "%";
+    s.style.transform = `rotate(${(i * 67) % 50 - 25}deg)`;
+    s.innerHTML = shellSVG();
+    return s;
+  });
+}
+
+/* =================================================================
+   6. UI STATE AND RENDERING
+================================================================= */
+let G = null;              // current game, or null on the setup screen
+let pawnEls = [];          // pawnEls[player][pawn]
+let shells = [];
+let turnMoves = [];        // legal moves while a person is choosing
+
+/** Where `n` pawns sit inside one square: offsets and size, in cell units. */
+function stackLayout(n){
+  if (n === 1) return {size:.64, spots:[[0,0]]};
+  if (n === 2) return {size:.46, spots:[[-.23,0],[.23,0]]};
+  if (n === 3) return {size:.45, spots:[[-.23,-.21],[.23,-.21],[0,.23]]};
+  const cols = n <= 4 ? 2 : n <= 9 ? 3 : 4;
+  const gap = {2:.45, 3:.31, 4:.235}[cols];
+  const size = {2:.43, 3:.31, 4:.235}[cols];
+  const rows = Math.ceil(n / cols), spots = [];
+  for (let i = 0; i < n; i++){
+    spots.push([(i % cols - (cols - 1) / 2) * gap, (Math.floor(i / cols) - (rows - 1) / 2) * gap]);
+  }
+  return {size, spots};
+}
+
+function place(node, sq, size = .64, dx = 0, dy = 0){
+  const c = centreOf(sq);
+  node.style.left = (c.x + dx * CELL) + "%";
+  node.style.top = (c.y + dy * CELL) + "%";
+  node.style.width = node.style.height = (size * CELL) + "%";
+}
+
+/** Position every pawn. `skip` is a pawn that is mid-walk and placed separately. */
+function renderPawns(skip){
+  const groups = new Map();
+  G.players.forEach((p, pi) => p.pawns.forEach((idx, j) => {
+    const node = pawnEls[pi][j];
+    if (node === skip) return;
+    const k = keyOf(R.paths[p.seat][idx]);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(node);
+  }));
+  groups.forEach((nodes, k) => {
+    const sq = k.split(",").map(Number), layout = stackLayout(nodes.length);
+    nodes.forEach((node, i) => place(node, sq, layout.size, ...layout.spots[i]));
+  });
+}
+
+function buildPawns(){
+  const layer = $("pawnLayer"); layer.innerHTML = "";
+  pawnEls = G.players.map(p => p.pawns.map((_, j) => {
+    const node = el("pawn", layer);
+    node.innerHTML = pawnSVG(p.seat, j + 1);
+    return node;
+  }));
+}
+
+function renderPlayers(){
+  const box = $("players"); box.innerHTML = "";
+  G.players.forEach((p, pi) => {
+    const row = el("badge" + (pi === G.turn ? " active" : ""), box);
+    const home = p.pawns.filter(i => i === R.home).length;
+    row.innerHTML = `${pawnSVG(p.seat, "")}
+      <div><b>${NAMES[p.seat]}</b><small>${p.type === "ai" ? "Computer" : "Person"}, ${SIDES[p.seat].toLowerCase()} seat. ${home}/4 home, ${p.captures} captured</small></div>
+      <div class="lock${p.unlocked ? " open" : ""}" title="${p.unlocked ? "Inner rings unlocked" : "Capture a pawn to unlock the inner rings"}">${lockSVG(p.unlocked)}<span>${p.unlocked ? "Open" : "Locked"}</span></div>`;
+  });
+}
+
+function setStatus(text){ $("status").textContent = text; }
+function renderTurn(){
+  const p = G.players[G.turn];
+  $("turnIcon").innerHTML = pawnSVG(p.seat, "");
+  $("turnName").textContent = NAMES[p.seat] + "'s turn";
+  const humanRoll = G.phase === "roll" && p.type === "human";
+  $("rollBtn").disabled = !humanRoll;
+  $("rollBtn").textContent = G.phase === "over" ? "Game over" : p.type === "ai" ? "Computer is playing" : "Roll the cowries";
+}
+
+function addLog(seat, text, big){
+  const li = document.createElement("li");
+  if (big) li.className = "big";
+  li.innerHTML = `<i style="background:${HEX[seat]}"></i><span></span>`;
+  li.lastChild.textContent = text;
+  $("log").prepend(li);
+  while ($("log").children.length > 120) $("log").lastChild.remove();
+}
+
+function describe(seat, idx){
+  if (idx === R.home) return "Home";
+  if (idx === 0) return "the start square";
+  const ring = R.ringNames[R.ringStarts.filter(start => idx >= start).length];
+  return (isSafe(R, R.paths[seat][idx]) ? "an X square, " : "the ") + ring;
+}
+
+function toast(text){
+  const t = el("toast", $("fxLayer"));
+  t.textContent = text;
+  setTimeout(() => t.remove(), 1400 / settings.speed);
+}
+
+/* ---- choosing a move ---- */
+function clearChoices(){
+  $("hitLayer").innerHTML = "";
+  $("markLayer").innerHTML = "";
+  pawnEls.flat().forEach(n => n.classList.remove("ready"));
+  turnMoves = [];
+}
+
+/** Draw destination markers; `focus` also shows its trail and a ghost pawn. */
+function drawMarks(focus){
+  const layer = $("markLayer"); layer.innerHTML = "";
+  if (!turnMoves.length) return;
+  const seat = G.players[G.turn].seat;
+  turnMoves.forEach(m => {
+    const mark = el("mark" + (m.captures.length ? " capture" : "") + (focus && focus.to === m.to ? " focus" : ""), layer);
+    const c = centreOf(m.square);
+    mark.style.left = (c.x - CELL / 2) + "%"; mark.style.top = (c.y - CELL / 2) + "%";
+  });
+  if (focus){
+    focus.steps.slice(0, -1).forEach(i => {
+      const dot = el("trail", layer), c = centreOf(R.paths[seat][i]);
+      dot.style.left = c.x + "%"; dot.style.top = c.y + "%";
+    });
+    const ghost = el("pawn ghost", layer);
+    ghost.innerHTML = pawnSVG(seat, focus.pawn + 1);
+    place(ghost, focus.square);
+  }
+}
+
+function showChoices(moves){
+  clearChoices();
+  turnMoves = moves;
+  const me = G.players[G.turn];
+  moves.forEach(m => pawnEls[G.turn][m.pawn].classList.add("ready"));
+  const done = new Set();   // pawns on the same square move identically: one button each square
+  moves.forEach(m => {
+    if (done.has(m.from)) return;
+    done.add(m.from);
+    const sq = R.paths[me.seat][m.from], c = centreOf(sq);
+    const b = el("hit", $("hitLayer"), "button");
+    b.type = "button";
+    b.style.left = (c.x - CELL / 2) + "%"; b.style.top = (c.y - CELL / 2) + "%";
+    b.setAttribute("aria-label", `Move pawn ${m.pawn + 1} ${G.roll} squares to ${describe(me.seat, m.to)}${m.captures.length ? ", capturing" : ""}`);
+    b.onpointerenter = b.onfocus = () => drawMarks(m);
+    b.onpointerleave = b.onblur = () => drawMarks();
+    b.onclick = () => { Sound.unlock(); performMove(m); };
+  });
+  drawMarks();
+}
+
+/* =================================================================
+   7. TURN FLOW
+   Every await is followed by a check that the same game is still on,
+   so restarting mid-animation is safe.
+================================================================= */
+const dialogOpen = () => !!document.querySelector("dialog[open]");
+/** Delay scaled by the speed setting; time stands still while a dialog is open. */
+async function sleep(ms){
+  await new Promise(r => setTimeout(r, ms / settings.speed));
+  while (G && G.phase !== "over" && dialogOpen()) await new Promise(r => setTimeout(r, 120));
+}
+
+function startGame(){
+  G = newGame(settings.types, settings.mode);
+  R = rulesOf(G); CELL = 100 / R.size;
+  $("setup").hidden = true; $("game").hidden = false; $("restartBtn").hidden = false;
+  $("log").innerHTML = ""; $("fxLayer").innerHTML = "";
+  $("rollValue").textContent = "-"; $("rollSub").textContent = "";
+  buildBoard(); shells = buildShells(); buildPawns(); clearChoices(); renderPawns();
+  startTurn();
+}
+
+function showSetup(){
+  G = null;
+  $("setup").hidden = false; $("game").hidden = true; $("restartBtn").hidden = true;
+  renderSeats();
+}
+
+async function startTurn(){
+  const g = G;
+  g.phase = "roll"; g.roll = null;
+  const p = g.players[g.turn];
+  renderTurn(); renderPlayers();
+  setStatus(p.type === "ai" ? "Thinking." : g.streak ? "Bonus turn. Roll again." : "Roll the cowries.");
+  if (p.type === "ai"){
+    await sleep(650);
+    if (g !== G) return;
+    performRoll();
+  }
+}
+
+/** `forced` lets automated tests choose the number; play always leaves it empty. */
+async function performRoll(forced){
+  const g = G;
+  if (!g || g.phase !== "roll") return;
+  g.phase = "rolling"; g.started = true;
+  renderTurn();
+  setStatus("The shells are tumbling.");
+
+  // Throw the shells. Each lands mouth up with even odds.
+  let faces = Array.from({length:R.shells}, () => Math.random() < 0.5);
+  if (forced) faces = faces.map((_, i) => i < forced % R.zero);
+  const ups = faces.filter(Boolean).length;
+  const roll = ups === 0 ? R.zero : ups;
+  const [lowBonus, highBonus] = R.bonus;
+
+  await animateShells(g, faces);
+  if (g !== G) return;
+
+  g.roll = roll;
+  const p = g.players[g.turn], name = NAMES[p.seat];
+  $("rollValue").textContent = roll;
+  $("rollSub").textContent = ups === 0 ? `No shell mouth up: ${R.zeroName}, ${R.zero}`
+    : R.shells === 4 && ups === 4 ? "4 mouth up: Chamma" : `${ups} mouth up`;
+  g.streak = isBonusRoll(R, roll) ? g.streak + 1 : 0;
+
+  if (g.streak === 3){
+    addLog(p.seat, `${name} rolled ${roll}, the third ${lowBonus} or ${highBonus} in a row. Turn forfeited.`, true);
+    setStatus(`Three ${lowBonus}s or ${highBonus}s in a row. Turn forfeited.`);
+    toast("Three in a row! Turn lost");
+    g.phase = "wait";
+    await sleep(1500);
+    if (g === G) endTurn();
+    return;
+  }
+
+  const moves = legalMoves(g, g.turn, roll);
+  if (!moves.length){
+    const again = isBonusRoll(R, roll);
+    addLog(p.seat, `${name} rolled ${roll}. No valid move.`);
+    setStatus(`No valid move for ${roll}. ${again ? "Roll again." : "Passing the turn."}`);
+    toast(again ? "No move. Roll again" : "No move. Turn passes");
+    g.phase = "wait";
+    await sleep(1500);
+    if (g !== G) return;
+    if (again) startTurn(); else endTurn();
+    return;
+  }
+
+  g.phase = "choose";
+  if (p.type === "ai"){
+    setStatus(`Rolled ${roll}. Choosing a pawn.`);
+    await sleep(450);
+    if (g === G) performMove(chooseAIMove(g, g.turn, moves));
+  } else {
+    setStatus(`Rolled ${roll}. Pick a glowing pawn.`);
+    showChoices(moves);
+  }
+}
+
+async function animateShells(g, faces){
+  const duration = 900 / settings.speed;
+  const spots = R.shellSpots;
+  Sound.rattle(duration / 1000, shells.length);
+  const rest = i => {
+    const [x, y] = spots[i];
+    return {x:x + Math.random() * 8 - 4, y:y + Math.random() * 8 - 4, rot:Math.random() * 100 - 50};
+  };
+  shells.forEach((s, i) => {
+    const r = rest(i);
+    s.style.left = r.x + "%"; s.style.top = r.y + "%";
+    s.style.transform = `rotate(${r.rot}deg)`;
+    if (s.animate){
+      const jump = () => `translate(${Math.random() * 60 - 30}px, ${Math.random() * 50 - 35}px) rotate(${Math.random() * 540 - 270}deg) scale(${1 + Math.random() * .25})`;
+      s.animate([{transform:jump()}, {transform:jump()}, {transform:jump()}, {transform:`rotate(${r.rot}deg)`}],
+                {duration:duration * (0.82 + Math.random() * 0.18), easing:"ease-out"});
+    }
+  });
+  const flicker = setInterval(() => shells.forEach(s => s.classList.toggle("down", Math.random() < 0.5)), 80);
+  await sleep(720);
+  clearInterval(flicker);
+  if (g !== G) return;
+  shells.forEach((s, i) => s.classList.toggle("down", !faces[i]));
+  await sleep(220);
+}
+
+async function performMove(move){
+  const g = G;
+  if (!g || g.phase !== "choose") return;
+  g.phase = "moving";
+  const pi = g.turn, p = g.players[pi], name = NAMES[p.seat];
+  const node = pawnEls[pi][move.pawn];
+  clearChoices();
+  setStatus(`Moving ${g.roll}.`);
+
+  // Walk square by square.
+  const stepMs = g.roll > 6 ? 150 : 210;
+  node.style.setProperty("--move", (stepMs / settings.speed) + "ms");
+  node.classList.add("moving");
+  renderPawns(node);
+  for (const i of move.steps){
+    node.classList.remove("hop"); void node.offsetWidth; node.classList.add("hop");
+    place(node, R.paths[p.seat][i]);
+    Sound.tap();
+    await sleep(stepMs);
+    if (g !== G) return;
+  }
+  node.classList.remove("hop", "moving");
+
+  const result = applyMove(g, pi, move);
+  addLog(p.seat, `${name} rolled ${g.roll}: pawn ${move.pawn + 1} moved to ${describe(p.seat, move.to)}.`);
+
+  if (move.captures.length){
+    await animateCapture(g, move);
+    if (g !== G) return;
+    const victims = [...new Set(move.captures.map(c => NAMES[g.players[c.player].seat]))].join(" and ");
+    addLog(p.seat, `${name} captured ${move.captures.length} ${victims} pawn${move.captures.length > 1 ? "s" : ""}.`, true);
+    if (result.unlockedNow) addLog(p.seat, `${name} unlocked the inner rings.`, true);
+  } else {
+    renderPawns();
+  }
+  if (result.reachedHome){
+    Sound.home();
+    addLog(p.seat, `${name} brought pawn ${move.pawn + 1} Home.`, true);
+  }
+  renderPlayers();
+
+  if (result.won) return finishGame(g);
+
+  if (move.captures.length || isBonusRoll(R, g.roll)){
+    toast(move.captures.length ? (result.unlockedNow ? "Captured! Inner rings open" : "Captured! Roll again") : `${g.roll}! Roll again`);
+    g.phase = "wait";
+    await sleep(move.captures.length ? 500 : 350);
+    if (g === G) startTurn();
+  } else {
+    g.phase = "wait";
+    await sleep(280);
+    if (g === G) endTurn();
+  }
+}
+
+async function animateCapture(g, move){
+  const victims = move.captures.map(c => pawnEls[c.player][c.pawn]);
+  const burst = el("burst", $("fxLayer")), c = centreOf(move.square);
+  burst.style.left = (c.x - CELL / 2) + "%"; burst.style.top = (c.y - CELL / 2) + "%";
+  burst.style.setProperty("--fx", (650 / settings.speed) + "ms");
+  Sound.chime();
+  victims.forEach(n => { n.style.setProperty("--move", (320 / settings.speed) + "ms"); n.classList.add("struck"); });
+  await sleep(340);
+  if (g !== G) return;
+  victims.forEach(n => {
+    n.classList.remove("struck"); void n.offsetWidth;
+    n.style.setProperty("--move", (650 / settings.speed) + "ms");
+    n.classList.add("fly");
+  });
+  renderPawns();               // flies the victims back to their start
+  await sleep(680);
+  burst.remove();
+  victims.forEach(n => { n.classList.remove("fly"); n.style.removeProperty("--move"); });
+}
+
+function endTurn(){
+  if (!G || G.phase === "over") return;
+  G.streak = 0;
+  G.turn = (G.turn + 1) % G.players.length;
+  startTurn();
+}
+
+function finishGame(g){
+  g.phase = "over"; g.winner = g.turn;
+  const p = g.players[g.turn], name = NAMES[p.seat];
+  addLog(p.seat, `${name} wins the game!`, true);
+  setStatus("All four pawns are Home.");
+  renderTurn(); renderPlayers();
+  $("turnName").textContent = name + " wins!";
+  Sound.fanfare();
+  $("winPawn").innerHTML = pawnSVG(p.seat, "");
+  $("winTitle").textContent = name + " wins!";
+  $("winText").textContent = `All four ${COLOR_WORDS[p.seat]} pawns are Home.`;
+  const dlg = $("winDlg");
+  dlg.querySelectorAll(".petal").forEach(n => n.remove());
+  for (let i = 0; i < 44; i++){
+    const petal = el("petal", dlg, "span");
+    petal.style.left = Math.random() * 100 + "%";
+    petal.style.background = ["#f08a24","#f4b400","#cf2a22","#fff0c2"][i % 4];
+    petal.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
+    petal.style.animationDuration = 2 + Math.random() * 2.5 + "s";
+    petal.style.animationDelay = Math.random() * 1.2 + "s";
+  }
+  dlg.showModal();
+}
+
+/* =================================================================
+   8. SETUP SCREEN, DIALOGS, CONTROLS
+================================================================= */
+function renderSeats(){
+  const rules = MODES[settings.mode];
+  $("modeNote").textContent = settings.mode === 5
+    ? "4 cowries, 4 safe squares, a quicker game."
+    : "6 cowries, 12 safe squares, a longer game.";
+  const box = $("seats"); box.innerHTML = "";
+  [0, 1, 2, 3].forEach(seat => {
+    const row = el("seat", box);
+    row.innerHTML = `${pawnSVG(seat, "")}<div><b>${NAMES[seat]}</b><span>${SIDES[seat]} seat, ${COLOR_WORDS[seat]}</span></div>`;
+    const seg = el("seg", row);
+    seg.setAttribute("role", "group"); seg.setAttribute("aria-label", NAMES[seat]);
+    [["human","Person"], ["ai","Computer"], ["off","Empty"]].forEach(([value, label]) => {
+      const b = el("", seg, "button");
+      b.type = "button"; b.textContent = label;
+      b.setAttribute("aria-pressed", settings.types[seat] === value);
+      b.onclick = () => {
+        settings.types[seat] = value; saveSettings(); renderSeats();
+        $("seats").children[seat].querySelectorAll("button")[["human","ai","off"].indexOf(value)].focus();
+      };
+    });
+  });
+  const count = settings.types.filter(t => t !== "off").length;
+  $("startBtn").disabled = count < 2;
+  $("setupNote").textContent = count < 2 ? "Seat at least two players." : "";
+}
+
+/** A small map of the bottom player's spiral for the rules dialog. */
+function drawPathDiagram(mode){
+  const rules = MODES[mode], path = rules.paths[0];
+  let art = "";
+  for (let r = 0; r < rules.size; r++) for (let c = 0; c < rules.size; c++){
+    art += `<rect x="${c * 10}" y="${r * 10}" width="10" height="10" fill="${isCentre(rules, [r, c]) ? "#6e1d1b" : "#c98f50"}" stroke="#4a2812" stroke-width=".5"/>`;
+    if (isSafe(rules, [r, c])) art += `<path d="M${c*10+2} ${r*10+2}l6 6m0 -6l-6 6" stroke="#ffe3a0" stroke-width=".8"/>`;
+  }
+  const points = path.map(([r, c]) => `${c * 10 + 5},${r * 10 + 5}`).join(" ");
+  art += `<polyline points="${points}" fill="none" stroke="#3a0d05" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const mid = (rules.size - 1) * 5 + 5;
+  art += `<circle cx="${path[0][1] * 10 + 5}" cy="${path[0][0] * 10 + 5}" r="2.8" fill="#cf2a22" stroke="#fff" stroke-width=".7"/><circle cx="${mid}" cy="${mid}" r="2.6" fill="#ffe3a0"/>`;
+  const arrowAt = mode === 5 ? [0, 8, 17, 21] : [0, 12, 27, 34, 42];
+  arrowAt.forEach(a => {
+    const [r1, c1] = path[a], [r2, c2] = path[a + 1];
+    const angle = Math.atan2(r2 - r1, c2 - c1) * 180 / Math.PI;
+    art += `<path transform="translate(${(c1 + c2) * 5 + 5} ${(r1 + r2) * 5 + 5}) rotate(${angle})" d="M-1.6 -2.4L2.4 0L-1.6 2.4Z" fill="#fff6cd"/>`;
+  });
+  $("path" + mode).innerHTML = art;
+}
+
+/* ---- board mode ---- */
+let pendingMode = null;    // mode waiting for "Switch board" to be confirmed
+
+function applyMode(mode){
+  settings.mode = mode; saveSettings(); syncToolbar();
+  if (G) startGame();      // a fresh match with the same players
+  else renderSeats();
+}
+
+/** Switch straight away unless that would throw away a match in progress. */
+function requestMode(mode){
+  if (mode === (G ? G.mode : settings.mode)) return;
+  if (G && G.started && G.phase !== "over"){
+    pendingMode = mode;
+    $("modeTitle").textContent = `Switch to ${MODES[mode].name}?`;
+    $("modeDlg").showModal();
+  } else applyMode(mode);
+}
+
+function syncToolbar(){
+  $("tagline").textContent = MODES[settings.mode].tagline;
+  $("soundBtn").textContent = settings.muted ? "Sound off" : "Sound on";
+  $("soundBtn").setAttribute("aria-pressed", !settings.muted);
+  $("speedBtn").textContent = `Speed ${settings.speed}x`;
+  document.querySelectorAll("button[data-mode]").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.mode) === settings.mode));
+}
+
+$("startBtn").onclick = () => { Sound.unlock(); startGame(); window.scrollTo(0, 0); };
+$("rollBtn").onclick = () => {
+  Sound.unlock();
+  if (G && G.phase === "roll" && G.players[G.turn].type === "human") performRoll();
+};
+$("soundBtn").onclick = () => { settings.muted = !settings.muted; saveSettings(); syncToolbar(); Sound.unlock(); Sound.tap(); };
+$("speedBtn").onclick = () => { settings.speed = settings.speed === 1 ? 2 : 1; saveSettings(); syncToolbar(); };
+document.querySelectorAll("button[data-mode]").forEach(b => b.onclick = () => requestMode(Number(b.dataset.mode)));
+$("switchBtn").onclick = () => { $("modeDlg").close(); applyMode(pendingMode); };
+$("helpBtn").onclick = () => {
+  const mode = G ? G.mode : settings.mode;
+  document.querySelectorAll(".diagrams figure").forEach(f => f.classList.toggle("current", Number(f.dataset.mode) === mode));
+  $("helpDlg").showModal();
+  $("helpDlg").scrollTop = 0;
+};
+$("restartBtn").onclick = () => $("restartDlg").showModal();
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+$("againBtn").onclick = () => { $("restartDlg").close(); startGame(); };
+$("newSetupBtn").onclick = () => { $("restartDlg").close(); showSetup(); };
+$("rematchBtn").onclick = () => { $("winDlg").close(); Sound.unlock(); startGame(); };
+$("winSetupBtn").onclick = () => { $("winDlg").close(); showSetup(); };
+
+document.addEventListener("keydown", e => {
+  if (!G || dialogOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
+  const p = G.players[G.turn];
+  if (p.type !== "human") return;
+  if (e.key.toLowerCase() === "r" && G.phase === "roll" && !e.repeat){ Sound.unlock(); performRoll(); }
+  if (G.phase === "choose"){
+    const move = turnMoves.find(m => m.pawn === Number(e.key) - 1);
+    if (move){ Sound.unlock(); performMove(move); }
+  }
+});
+
+/* ---- boot ---- */
+if (!Array.isArray(settings.types) || settings.types.length !== 4) settings.types = ["human","off","ai","off"];
+if (settings.speed !== 2) settings.speed = 1;
+if (!MODES[settings.mode]) settings.mode = 7;
+syncToolbar();
+drawPathDiagram(5);
+drawPathDiagram(7);
+renderSeats();
+</script>
+</body>
+</html>
