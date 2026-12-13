@@ -1,5 +1,7 @@
 # Ashta Chamma
 
+**[Play it in your browser](https://yashashvi-allula.github.io/ashta-chamma/)**
+
 The traditional Indian cowrie-shell race game (also known as Chowka Bhara or Ashta Chemma), playable in a web browser. Two to four players, each a person or the computer, on a **5x5 Classic** or **7x7 Grand** board.
 
 The whole game is one file, [`index.html`](index.html): plain HTML, CSS and JavaScript with no build step and nothing to install.
