@@ -4,10 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ashta Chamma</title>
-<meta name="claude:search" content="A playable Ashta Chamma board game (also known as Chowka Bhara or Ashta Chemma) with a 5x5 Classic mode using four cowrie shells and a 7x7 Grand mode using six. Two to four players, each a person or a computer opponent, race four pawns along a spiral path to the centre Home, capturing rivals on the way.">
+<meta name="theme-color" content="#190d09">
+<meta name="description" content="The Indian cowrie-shell race game. Play on one screen, against the computer, or online with friends.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="claude:search" content="A playable Ashta Chamma board game (also known as Chowka Bhara or Ashta Chemma) with 5x5 and 7x7 boards, online play with friends, and English, Telugu and Hindi. Two to four players, each a person or a computer opponent, race four pawns along a spiral path to the centre Home, capturing rivals on the way.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Yatra+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Noto+Sans+Telugu:wght@400;700&family=Yatra+One&display=swap">
 <style>
 /* ============================================================
    Layout: carved teak board on the left; turn, shells, players
@@ -247,39 +252,152 @@ dialog .actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; justify-
   .pawn.ready>svg,.pawn.hop>svg,.pawn.fly>svg,.pawn.struck>svg{animation:none}
   .petal{display:none}
 }
+
+/* ---------- languages ---------- */
+:root{
+  --display:"Yatra One","Noto Sans Telugu","Rockwell","Georgia",serif;
+  --body:"Mukta","Noto Sans Telugu","Trebuchet MS",system-ui,sans-serif;
+}
+:lang(te) h1{font-size:25px}
+:lang(te) #turnName{font-size:18px}
+h1 span{white-space:nowrap}
+.toolbar .ico{display:none}
+#soundBtn .slash,#soundBtn.muted .wave{display:none}
+#soundBtn.muted .slash{display:inline}
+#langSelect{color-scheme:dark}
+
+/* ---------- setup: resume, online, install ---------- */
+.resume{margin-bottom:14px; border-color:var(--brass-deep)}
+.resume p{margin:0}
+.resume .setup-actions{margin-top:10px}
+.tabs{display:inline-flex; margin-bottom:14px; max-width:100%}
+.warn{color:#ffb59e}
+.warn:empty{display:none}
+.join{margin-top:20px; border-top:1px solid var(--line); padding-top:14px}
+.join label{display:block; margin-bottom:6px; font-weight:500}
+.join>div{display:flex; gap:8px}
+.join input{
+  flex:1; min-width:0; font:700 20px/1 var(--body); letter-spacing:.18em; text-transform:uppercase;
+  background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:8px 12px;
+}
+.join input::placeholder{font-weight:400; font-size:15px; letter-spacing:0; text-transform:none; color:var(--muted)}
+.code{text-align:center; margin-bottom:10px}
+.code b{display:block; font:400 44px/1.2 var(--display); letter-spacing:.16em; color:var(--brass); user-select:all}
+.code .setup-actions{justify-content:center; margin-top:6px}
+#lobbyList .badge{grid-template-columns:30px minmax(0,1fr)}
+.badge.pending{opacity:.65; border:2px dashed var(--line)}
+.badge .away{grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; color:#ffb59e; font-size:13px}
+.netbar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between}
+#installBox{margin-top:22px}
+#installBox p{color:var(--muted); font-size:13px; margin:0}
+
+@media (max-width:520px){
+  h1{margin-right:0; flex:1 1 60%; order:1}
+  #langSelect{order:2}
+  #modeBar{order:3; margin-right:auto}
+  .toolbar{order:4; width:auto; flex-wrap:nowrap}
+  .toolbar .txt{display:none}
+  .toolbar .ico{display:inline-flex; justify-content:center; min-width:20px; font-weight:700}
+  .seat{grid-template-columns:40px minmax(0,1fr)}
+  .seat .seg{grid-column:1/-1}
+  .seat .seg button{flex:1; padding-inline:4px}
+  .code b{font-size:36px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>Ashta Chamma<small id="tagline">six cowries, one spiral home</small></h1>
-    <div class="seg" id="modeBar" role="group" aria-label="Board mode">
-      <button type="button" data-mode="5" title="5x5 Classic">5x5</button>
-      <button type="button" data-mode="7" title="7x7 Grand">7x7</button>
+    <h1><span data-i18n="title">Ashta Chamma</span><small id="tagline"></small></h1>
+    <div class="seg" id="modeBar" role="group">
+      <button type="button" data-mode="5">5x5</button>
+      <button type="button" data-mode="7">7x7</button>
     </div>
     <div class="toolbar">
-      <button class="btn" id="helpBtn" type="button">How to play</button>
-      <button class="btn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
-      <button class="btn" id="speedBtn" type="button">Speed 1x</button>
-      <button class="btn" id="restartBtn" type="button" hidden>Restart</button>
+      <button class="btn" id="helpBtn" type="button"><span class="txt"></span><span class="ico" aria-hidden="true">?</span></button>
+      <button class="btn" id="soundBtn" type="button"><span class="txt"></span><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="wave" d="M17 8.5a5 5 0 0 1 0 7"/><path class="slash" d="M16 9l6 6m0-6-6 6"/></svg></span></button>
+      <button class="btn" id="speedBtn" type="button"><span class="txt"></span><span class="ico" aria-hidden="true">1x</span></button>
+      <button class="btn" id="restartBtn" type="button" hidden><span class="txt"></span><span class="ico" aria-hidden="true">&#8635;</span></button>
     </div>
+    <select class="btn" id="langSelect">
+      <option value="en" lang="en">English</option>
+      <option value="te" lang="te">తెలుగు</option>
+      <option value="hi" lang="hi">हिन्दी</option>
+    </select>
   </header>
 
   <!-- Setup screen -->
   <section id="setup">
-    <p class="lead">Choose who sits at each side of the board. You need two to four players. People share this screen and take turns.</p>
-    <div class="modepick">
-      <b id="modeLabel">Board mode</b>
+    <div class="card resume" id="resumeCard" hidden>
+      <p id="resumeText"></p>
+      <div class="setup-actions">
+        <button class="btn primary" id="resumeBtn" type="button" data-i18n="save.resume"></button>
+        <button class="btn" id="discardBtn" type="button" data-i18n="save.discard"></button>
+      </div>
+    </div>
+
+    <div class="seg tabs" id="playTabs" role="group">
+      <button type="button" data-tab="local" data-i18n="tab.local"></button>
+      <button type="button" data-tab="online" data-i18n="tab.online"></button>
+    </div>
+
+    <div class="modepick" id="modeRow">
+      <b id="modeLabel" data-i18n="mode.label"></b>
       <div class="seg" id="modePick" role="group" aria-labelledby="modeLabel">
-        <button type="button" data-mode="5">5x5 Classic</button>
-        <button type="button" data-mode="7">7x7 Grand</button>
+        <button type="button" data-mode="5" data-i18n="mode.5"></button>
+        <button type="button" data-mode="7" data-i18n="mode.7"></button>
       </div>
       <span id="modeNote"></span>
     </div>
-    <div id="seats"></div>
-    <div class="setup-actions">
-      <button class="btn primary" id="startBtn" type="button">Start game</button>
-      <span id="setupNote" role="status"></span>
+
+    <div id="localPane">
+      <p class="lead" data-i18n="setup.lead"></p>
+      <div id="seats"></div>
+      <div class="setup-actions">
+        <button class="btn primary" id="startBtn" type="button" data-i18n="setup.start"></button>
+        <span class="warn" id="setupNote" role="status"></span>
+      </div>
+    </div>
+
+    <div id="onlinePane" hidden>
+      <div id="onlineSetup">
+        <p class="lead" data-i18n="online.lead"></p>
+        <div id="onlineSeats"></div>
+        <div class="setup-actions">
+          <button class="btn primary" id="createBtn" type="button" data-i18n="online.create"></button>
+          <span class="warn" id="createNote" role="status"></span>
+        </div>
+        <form class="join" id="joinForm">
+          <label for="codeInput" data-i18n="online.join"></label>
+          <div>
+            <input id="codeInput" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            <button class="btn" type="submit" data-i18n="online.joinBtn"></button>
+          </div>
+        </form>
+      </div>
+      <div id="lobby" hidden>
+        <div class="card code">
+          <span data-i18n="lobby.code"></span>
+          <b id="lobbyCode"></b>
+          <div class="setup-actions">
+            <button class="btn" id="copyBtn" type="button"></button>
+            <button class="btn" id="shareBtn" type="button" data-i18n="lobby.share"></button>
+          </div>
+        </div>
+        <div class="players" id="lobbyList"></div>
+        <p class="lead" id="lobbyWait"></p>
+        <div class="setup-actions">
+          <button class="btn primary" id="startOnlineBtn" type="button" data-i18n="lobby.start"></button>
+          <button class="btn" id="leaveBtn" type="button" data-i18n="lobby.leave"></button>
+        </div>
+      </div>
+      <p class="warn" id="netMsg" role="status"></p>
+      <button class="btn" id="cancelBtn" type="button" data-i18n="lobby.leave" hidden></button>
+    </div>
+
+    <div id="installBox" hidden>
+      <button class="btn" id="installBtn" type="button" data-i18n="install.btn"></button>
+      <p id="installHint" data-i18n="install.ios"></p>
     </div>
   </section>
 
@@ -303,70 +421,46 @@ dialog .actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; justify-
           <div class="tray" id="tray" aria-hidden="true"></div>
           <div>
             <div class="rollrow">
-              <button class="btn primary" id="rollBtn" type="button">Roll the cowries</button>
-              <div id="rollValue" aria-label="Last roll">-</div>
+              <button class="btn primary" id="rollBtn" type="button"></button>
+              <div id="rollValue">-</div>
             </div>
             <div id="rollSub"></div>
           </div>
         </div>
       </section>
-      <section class="card players" id="players" aria-label="Players"></section>
-      <section class="card"><h2>Move log</h2><ol id="log"></ol></section>
+      <section class="card netbar" id="netBar" hidden>
+        <b id="netRoom"></b>
+        <button class="btn" id="netLeaveBtn" type="button" data-i18n="lobby.leave"></button>
+        <span class="warn" id="netWarn" role="status"></span>
+      </section>
+      <section class="card players" id="players"></section>
+      <section class="card"><h2 data-i18n="log.title"></h2><ol id="log"></ol></section>
     </aside>
   </main>
 </div>
 
 <dialog id="helpDlg" aria-labelledby="helpTitle">
-  <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
-  <p>Be the first to bring all four of your pawns into the centre Home.</p>
-  <h3>The two boards</h3>
-  <table class="modes">
-    <thead><tr><th></th><th scope="col">5x5 Classic</th><th scope="col">7x7 Grand</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Cowries</th><td>4 shells</td><td>6 shells</td></tr>
-      <tr><th scope="row">Rolls</th><td>1 to 4 = shells mouth up (4 is <b>Chamma</b>). None up = <b>Ashta</b>, 8.</td><td>1 to 6 = shells mouth up. None up = <b>Bara</b>, 12.</td></tr>
-      <tr><th scope="row">Extra roll</th><td>4 or 8</td><td>6 or 12</td></tr>
-      <tr><th scope="row">Turn void</th><td>Third 4 or 8 in a row</td><td>Third 6 or 12 in a row</td></tr>
-      <tr><th scope="row">X squares</th><td>4, the starting Homes</td><td>12</td></tr>
-      <tr><th scope="row">Path</th><td>Outer anti-clockwise, inner clockwise, Home</td><td>Outer anti-clockwise, middle clockwise, inner anti-clockwise, Home</td></tr>
-    </tbody>
-  </table>
-  <h3>The paths</h3>
-  <p>These are for the player at the bottom; the others are the same path turned.</p>
-  <div class="diagrams">
-    <figure data-mode="5"><svg id="path5" viewBox="0 0 50 50" role="img" aria-label="5x5 path of the bottom player"></svg><figcaption>5x5 Classic, 25 squares</figcaption></figure>
-    <figure data-mode="7"><svg id="path7" viewBox="0 0 70 70" role="img" aria-label="7x7 path of the bottom player"></svg><figcaption>7x7 Grand, 49 squares</figcaption></figure>
-  </div>
-  <h3>Both boards</h3>
-  <ul>
-    <li>Move one pawn by the whole roll. If no pawn can move, the turn passes (after an extra-roll number you still roll again).</li>
-    <li>Land on an opponent on a plain square and their pawns there go back to their start. You earn another roll.</li>
-    <li>A roll that earns an extra roll and also captures gives one extra roll, not two.</li>
-    <li>On squares marked X, nobody can be captured and any number of pawns may share.</li>
-    <li><b>Kill to enter:</b> until you have captured once, your pawns keep circling the outer ring. The padlock beside your name shows this.</li>
-    <li>Home needs an exact roll.</li>
-  </ul>
-  <h3>Keys</h3>
-  <p>R rolls. 1 to 4 moves that pawn.</p>
-  <div class="actions"><button class="btn primary" type="button" data-close>Back to the board</button></div>
+  <h2 id="helpTitle" tabindex="-1" autofocus data-i18n="bar.help"></h2>
+  <div id="helpBody"></div>
+  <div class="actions"><button class="btn primary" type="button" data-close data-i18n="help.back"></button></div>
 </dialog>
 
 <dialog id="modeDlg" aria-labelledby="modeTitle">
   <h2 id="modeTitle"></h2>
-  <p>The current match will be cleared and a new one starts with the same players.</p>
+  <p data-i18n="switch.text"></p>
   <div class="actions">
-    <button class="btn" type="button" data-close>Keep playing</button>
-    <button class="btn primary" type="button" id="switchBtn">Switch board</button>
+    <button class="btn" type="button" data-close data-i18n="restart.keep"></button>
+    <button class="btn primary" type="button" id="switchBtn" data-i18n="switch.btn"></button>
   </div>
 </dialog>
 
 <dialog id="restartDlg" aria-labelledby="restartTitle">
-  <h2 id="restartTitle">Restart the game?</h2>
-  <p>The current board will be cleared.</p>
+  <h2 id="restartTitle" data-i18n="restart.title"></h2>
+  <p data-i18n="restart.text"></p>
   <div class="actions">
-    <button class="btn" type="button" data-close>Keep playing</button>
-    <button class="btn" type="button" id="newSetupBtn">Change players</button>
-    <button class="btn primary" type="button" id="againBtn">Restart, same players</button>
+    <button class="btn" type="button" data-close data-i18n="restart.keep"></button>
+    <button class="btn" type="button" id="restartQuitBtn"></button>
+    <button class="btn primary" type="button" id="againBtn" data-i18n="restart.same"></button>
   </div>
 </dialog>
 
@@ -375,8 +469,8 @@ dialog .actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; justify-
   <h2 id="winTitle"></h2>
   <p id="winText"></p>
   <div class="actions">
-    <button class="btn" type="button" id="winSetupBtn">Change players</button>
-    <button class="btn primary" type="button" id="rematchBtn">Rematch</button>
+    <button class="btn" type="button" id="winSetupBtn"></button>
+    <button class="btn primary" type="button" id="rematchBtn" data-i18n="win.rematch"></button>
   </div>
 </dialog>
 
@@ -462,9 +556,6 @@ const MODES = {
   }
 };
 const PAWNS = 4;
-const NAMES = ["Kumkum","Haldi","Mor","Neel"];
-const COLOR_WORDS = ["vermilion red","turmeric yellow","peacock green","indigo blue"];
-const SIDES = ["Bottom","Right","Top","Left"];
 const HEX = ["#cf2a22","#f4b400","#0c8c66","#2c50c4"];
 const INK = ["#ffffff","#2b1600","#ffffff","#ffffff"];
 
@@ -633,10 +724,361 @@ function chooseAIMove(game, pi, moves){
   return best;
 }
 
+
 /* =================================================================
-   4. SETTINGS AND SYNTHESIZED AUDIO (Web Audio API)
+   4. TURNS (pure functions)
+   The whole match is one plain object. reduce(state, action) returns the
+   next state plus a list of events to animate. Saving, resuming and
+   online play all rely on this: everyone who applies the same actions to
+   the same state ends up with the same board.
+
+   Actions:  {t:"roll", faces:[true|false, ...]}   {t:"move", pawn:0-3}
 ================================================================= */
-const settings = {muted:false, speed:1, mode:7, types:["human","off","ai","off"]};
+const LOG_LIMIT = 60;
+
+function newMatch(types, mode){
+  const state = newGame(types, mode);
+  delete state.started;
+  return {...state, id:Math.random().toString(36).slice(2, 10), seq:0, log:[]};
+}
+
+/** Each shell lands mouth up with even odds. */
+function throwShells(mode){
+  return Array.from({length:MODES[mode].shells}, () => Math.random() < 0.5);
+}
+
+function addEntry(state, seat, k, p = {}, big = false){
+  state.log.push({seat, k, p, big});
+  if (state.log.length > LOG_LIMIT) state.log.shift();
+}
+
+function passTurn(state){
+  state.streak = 0;
+  state.turn = (state.turn + 1) % state.players.length;
+  state.phase = "roll";
+  state.roll = null;
+}
+
+function rollAgain(state){ state.phase = "roll"; state.roll = null; }
+
+/** Returns {state, events}, or null if the action is not allowed right now. */
+function reduce(current, action){
+  const R = MODES[current.mode];
+  const state = {...cloneGame(current), log:current.log.slice(), seq:current.seq + 1};
+  const me = state.players[state.turn], events = [];
+
+  if (action.t === "roll"){
+    if (current.phase !== "roll" || !Array.isArray(action.faces) || action.faces.length !== R.shells) return null;
+    const faces = action.faces.map(Boolean), ups = faces.filter(Boolean).length, roll = ups || R.zero;
+    state.streak = isBonusRoll(R, roll) ? state.streak + 1 : 0;
+    events.push({e:"roll", faces, ups, roll, seat:me.seat});
+    if (state.streak === 3){
+      addEntry(state, me.seat, "forfeit", {roll, a:R.bonus[0], b:R.bonus[1]}, true);
+      events.push({e:"forfeit"});
+      passTurn(state);
+    } else if (!legalMoves(state, state.turn, roll).length){
+      const again = isBonusRoll(R, roll);
+      addEntry(state, me.seat, "nomove", {roll});
+      events.push({e:"nomove", again, roll});
+      if (again) rollAgain(state); else passTurn(state);
+    } else {
+      state.phase = "move";
+      state.roll = roll;
+    }
+    return {state, events};
+  }
+
+  if (action.t === "move"){
+    if (current.phase !== "move") return null;
+    const roll = current.roll, pi = state.turn;
+    const move = legalMoves(state, pi, roll).find(m => m.pawn === action.pawn);
+    if (!move) return null;
+    const result = applyMove(state, pi, move);
+    const again = move.captures.length > 0 || isBonusRoll(R, roll);
+    events.push({e:"move", pi, seat:me.seat, move, roll, again, ...result});
+
+    const ring = R.ringStarts.filter(start => move.to >= start).length;
+    addEntry(state, me.seat, "move", {roll, pawn:move.pawn + 1, ring,
+      home:move.to === R.home, start:move.to === 0, safe:isSafe(R, move.square)});
+    if (move.captures.length){
+      const victims = [...new Set(move.captures.map(c => state.players[c.player].seat))];
+      addEntry(state, me.seat, "capture", {n:move.captures.length, victims}, true);
+      if (result.unlockedNow) addEntry(state, me.seat, "unlock", {}, true);
+    }
+    if (result.reachedHome) addEntry(state, me.seat, "home", {pawn:move.pawn + 1}, true);
+
+    if (result.won){
+      state.phase = "over"; state.winner = pi; state.roll = null;
+      addEntry(state, me.seat, "win", {}, true);
+    } else if (again) rollAgain(state);
+    else passTurn(state);
+    return {state, events};
+  }
+  return null;
+}
+
+/** Saved games and network messages are checked and rebuilt before use. */
+function sanitizeState(raw){
+  try {
+    const R = MODES[raw.mode];
+    const int = (v, lo, hi) => { if (!Number.isInteger(v) || v < lo || v > hi) throw 0; return v; };
+    const oneOf = (v, list) => { if (!list.includes(v)) throw 0; return v; };
+    const seats = new Set();
+    const players = raw.players.map(p => {
+      const seat = int(p.seat, 0, 3);
+      if (seats.has(seat) || p.pawns.length !== PAWNS) throw 0;
+      seats.add(seat);
+      return {seat, type:oneOf(p.type, ["human","ai","friend"]), pawns:p.pawns.map(v => int(v, 0, R.home)),
+              unlocked:p.unlocked === true, captures:int(p.captures, 0, 9999)};
+    });
+    int(players.length, 2, 4);
+    const phase = oneOf(raw.phase, ["roll","move","over"]);
+    const log = raw.log.slice(-LOG_LIMIT).map(e => {
+      const p = {};
+      for (const k of ["roll","pawn","ring","n","a","b"]) if (k in e.p) p[k] = int(e.p[k], 0, 99);
+      for (const k of ["home","start","safe"]) if (k in e.p) p[k] = e.p[k] === true;
+      if (e.p.victims) p.victims = e.p.victims.map(v => int(v, 0, 3));
+      return {seat:int(e.seat, 0, 3), k:oneOf(e.k, ["forfeit","nomove","move","capture","unlock","home","win"]), p, big:e.big === true};
+    });
+    return {
+      mode:int(raw.mode, 5, 7), players, turn:int(raw.turn, 0, players.length - 1), phase,
+      roll:phase === "move" ? oneOf(raw.roll, Object.keys(R.odds).map(Number)) : null,
+      streak:int(raw.streak, 0, 3), winner:phase === "over" ? int(raw.winner, 0, players.length - 1) : null,
+      id:String(raw.id).replace(/[^a-z0-9]/gi, "").slice(0, 12), seq:int(raw.seq, 0, 1e6), log
+    };
+  } catch (e) { return null; }
+}
+
+
+/* =================================================================
+   5. LANGUAGES
+   Every visible sentence lives here. {name} style slots are filled by t().
+================================================================= */
+const LANGS = {
+en:{
+  title:"Ashta Chamma", "tag.5":"four cowries, one spiral home", "tag.7":"six cowries, one spiral home",
+  "name.0":"Kumkum", "name.1":"Haldi", "name.2":"Mor", "name.3":"Neel",
+  "color.0":"vermilion red", "color.1":"turmeric yellow", "color.2":"peacock green", "color.3":"indigo blue",
+  "side.0":"Bottom seat", "side.1":"Right seat", "side.2":"Top seat", "side.3":"Left seat",
+  "mode.label":"Board mode", "mode.5":"5x5 Classic", "mode.7":"7x7 Grand",
+  "mode.note5":"4 cowries, 4 safe squares, a quicker game.", "mode.note7":"6 cowries, 12 safe squares, a longer game.",
+  "bar.help":"How to play", "bar.soundOn":"Sound on", "bar.soundOff":"Sound off", "bar.speed":"Speed {n}x", "bar.restart":"Restart", "bar.lang":"Language",
+  "tab.local":"This device", "tab.online":"Online with friends",
+  "setup.lead":"Choose who sits at each side of the board. You need two to four players. People share this screen and take turns.",
+  "seat.human":"Person", "seat.ai":"Computer", "seat.off":"Empty", "seat.me":"Me", "seat.friend":"Friend",
+  "setup.start":"Start game", "setup.need2":"Seat at least two players.",
+  "save.text":"You have an unfinished {mode} match. {name} is to play.", "save.online":"You were hosting room {code}.",
+  "save.resume":"Resume match", "save.discard":"Discard",
+  "online.lead":"Create a room and send the code to your friends. Each of them joins from their own phone or computer.",
+  "online.create":"Create room", "online.needFriend":"Set at least one seat to Friend.",
+  "online.join":"Have a room code?", "online.codePh":"Room code", "online.joinBtn":"Join",
+  "lobby.code":"Room code", "lobby.copy":"Copy invite link", "lobby.copied":"Link copied", "lobby.share":"Share invite",
+  "lobby.shareText":"Play Ashta Chamma with me. Room code {code}",
+  "lobby.waiting":"Waiting for a friend", "lobby.joined":"Joined", "lobby.host":"Host", "lobby.you":"You",
+  "lobby.start":"Start online game", "lobby.leave":"Leave room", "lobby.keepOpen":"Keep this page open while you play. If you switch apps to send the code, come straight back.",
+  "lobby.guestWait":"You are {name}. Waiting for the host to start.",
+  "net.connecting":"Connecting…", "net.noRoom":"No room has that code. Check the code and that the host still has the page open.",
+  "net.full":"That room has no free seat.", "net.failed":"Could not connect. Check your internet, or try another network such as mobile data.",
+  "net.lost":"Lost the connection to the host. Trying again…", "net.ended":"The host closed the room.",
+  "net.badCode":"A room code has 6 letters and numbers.", "net.room":"Room {code}",
+  "net.offline":"Disconnected", "net.takeover":"Let computer play", "net.waitHost":"Waiting for the host.",
+  "turn.of":"{name}'s turn", "turn.wins":"{name} wins!",
+  "st.roll":"Roll the cowries.", "st.bonus":"Bonus turn. Roll again.", "st.think":"Thinking.", "st.tumble":"The shells are tumbling.",
+  "st.pick":"Rolled {roll}. Pick a glowing pawn.", "st.choosing":"Rolled {roll}. Choosing a pawn.", "st.moving":"Moving {roll}.",
+  "st.waitFor":"Waiting for {name}.", "st.forfeit":"Three {a}s or {b}s in a row. Turn forfeited.",
+  "st.nomoveAgain":"No valid move for {roll}. Roll again.", "st.nomovePass":"No valid move for {roll}. Passing the turn.", "st.allHome":"All four pawns are Home.",
+  "btn.roll":"Roll the cowries", "btn.ai":"Computer is playing", "btn.over":"Game over", "btn.wait":"Waiting",
+  "roll.zero":"No shell mouth up: {word}, {n}", "roll.up":"{n} mouth up", "roll.chamma":"4 mouth up: Chamma", "word.ashta":"Ashta", "word.bara":"Bara",
+  "toast.forfeit":"Three in a row! Turn lost", "toast.again":"No move. Roll again", "toast.pass":"No move. Turn passes",
+  "toast.captured":"Captured! Roll again", "toast.unlocked":"Captured! Inner rings open", "toast.bonus":"{roll}! Roll again", "toast.yourTurn":"Your turn",
+  "badge.info":"{kind}, {side}. {home}/4 home, {captures} captured", "badge.friend":"Friend online", "badge.you":"You",
+  "lock.open":"Open", "lock.closed":"Locked", "lock.openTip":"Inner rings unlocked", "lock.closedTip":"Capture a pawn to unlock the inner rings",
+  "log.title":"Move log",
+  "log.forfeit":"{name} rolled {roll}, the third {a} or {b} in a row. Turn forfeited.",
+  "log.nomove":"{name} rolled {roll}. No valid move.",
+  "log.move":"{name} rolled {roll}: pawn {pawn} moved to {place}.",
+  "log.capture":"{name} captured {n} {victims} pawn(s).", "log.unlock":"{name} unlocked the inner rings.",
+  "log.home":"{name} brought pawn {pawn} Home.", "log.win":"{name} wins the game!", "log.and":" and ",
+  "place.home":"Home", "place.start":"the start square", "place.safe":"an X square, {ring}", "place.ring":"the {ring}",
+  "ring.outer":"outer ring", "ring.middle":"middle ring", "ring.inner":"inner ring",
+  "aria.move":"Move pawn {pawn} {roll} squares to {place}", "aria.capture":", capturing", "aria.lastRoll":"Last roll",
+  "restart.title":"Restart the game?", "restart.text":"The current board will be cleared.", "restart.keep":"Keep playing",
+  "restart.change":"Change players", "restart.same":"Restart, same players", "restart.closeRoom":"Close room",
+  "switch.title":"Switch to {mode}?", "switch.text":"The current match will be cleared and a new one starts with the same players.", "switch.btn":"Switch board",
+  "win.text":"All four {color} pawns are Home.", "win.rematch":"Rematch",
+  "install.btn":"Install as an app", "install.ios":"To install on iPhone or iPad: tap Share, then Add to Home Screen.",
+  "help.goal":"Be the first to bring all four of your pawns into the centre Home.",
+  "help.boards":"The two boards", "help.cowries":"Cowries", "help.rolls":"Rolls", "help.extra":"Extra roll", "help.void":"Turn void", "help.x":"X squares", "help.path":"Path",
+  "help.c5":"4 shells", "help.c7":"6 shells",
+  "help.r5":"1 to 4 = shells mouth up (4 is <b>Chamma</b>). None up = <b>Ashta</b>, 8.", "help.r7":"1 to 6 = shells mouth up. None up = <b>Bara</b>, 12.",
+  "help.e5":"4 or 8", "help.e7":"6 or 12", "help.v5":"Third 4 or 8 in a row", "help.v7":"Third 6 or 12 in a row",
+  "help.x5":"4, the starting squares", "help.x7":"12",
+  "help.p5":"Outer ring anti-clockwise, inner ring clockwise, Home", "help.p7":"Outer anti-clockwise, middle clockwise, inner anti-clockwise, Home",
+  "help.paths":"The paths", "help.pathsNote":"These are for the player at the bottom. The others are the same path turned.",
+  "help.cap5":"5x5 Classic, 25 squares", "help.cap7":"7x7 Grand, 49 squares",
+  "help.both":"Both boards",
+  "help.b1":"Move one pawn by the whole roll. If no pawn can move, the turn passes (after an extra-roll number you still roll again).",
+  "help.b2":"Land on an opponent on a plain square and their pawns there go back to their start. You earn another roll.",
+  "help.b3":"A roll that earns an extra roll and also captures gives one extra roll, not two.",
+  "help.b4":"On squares marked X, nobody can be captured and any number of pawns may share.",
+  "help.b5":"<b>Kill to enter:</b> until you have captured once, your pawns keep circling the outer ring. The padlock beside your name shows this.",
+  "help.b6":"Home needs an exact roll.",
+  "help.keys":"Keys", "help.keysText":"R rolls. 1 to 4 moves that pawn.", "help.back":"Back to the board"
+},
+te:{
+  title:"అష్టా చెమ్మా", "tag.5":"నాలుగు గవ్వలు, ఒక సుడి దారి", "tag.7":"ఆరు గవ్వలు, ఒక సుడి దారి",
+  "name.0":"కుంకుమ", "name.1":"పసుపు", "name.2":"నెమలి", "name.3":"నీలం",
+  "color.0":"ఎరుపు", "color.1":"పసుపు", "color.2":"నెమలి ఆకుపచ్చ", "color.3":"నీలిమందు నీలం",
+  "side.0":"కింది వైపు", "side.1":"కుడి వైపు", "side.2":"పై వైపు", "side.3":"ఎడమ వైపు",
+  "mode.label":"బోర్డు రకం", "mode.5":"5x5 క్లాసిక్", "mode.7":"7x7 పెద్దది",
+  "mode.note5":"4 గవ్వలు, 4 సురక్షిత గడులు, త్వరగా ముగిసే ఆట.", "mode.note7":"6 గవ్వలు, 12 సురక్షిత గడులు, ఎక్కువసేపు సాగే ఆట.",
+  "bar.help":"ఎలా ఆడాలి", "bar.soundOn":"శబ్దం ఉంది", "bar.soundOff":"శబ్దం లేదు", "bar.speed":"వేగం {n}x", "bar.restart":"మళ్ళీ మొదలు", "bar.lang":"భాష",
+  "tab.local":"ఈ పరికరంలో", "tab.online":"స్నేహితులతో ఆన్‌లైన్",
+  "setup.lead":"బోర్డుకు ఒక్కో వైపు ఎవరు కూర్చుంటారో ఎంచుకోండి. ఇద్దరు నుంచి నలుగురు ఆటగాళ్ళు కావాలి. మనుషులు ఇదే తెరపై వంతులవారీగా ఆడతారు.",
+  "seat.human":"మనిషి", "seat.ai":"కంప్యూటర్", "seat.off":"ఖాళీ", "seat.me":"నేను", "seat.friend":"స్నేహితుడు",
+  "setup.start":"ఆట మొదలుపెట్టు", "setup.need2":"కనీసం ఇద్దరు ఆటగాళ్ళను కూర్చోబెట్టండి.",
+  "save.text":"పూర్తి కాని {mode} ఆట ఒకటి ఉంది. ఇప్పుడు {name} వంతు.", "save.online":"మీరు {code} గదిని నడుపుతున్నారు.",
+  "save.resume":"ఆట కొనసాగించు", "save.discard":"తీసేయి",
+  "online.lead":"ఒక గది సృష్టించి, ఆ కోడ్‌ను స్నేహితులకు పంపండి. ప్రతి ఒక్కరూ తమ సొంత ఫోన్ లేదా కంప్యూటర్ నుంచి చేరతారు.",
+  "online.create":"గది సృష్టించు", "online.needFriend":"కనీసం ఒక చోటును స్నేహితుడుగా పెట్టండి.",
+  "online.join":"గది కోడ్ ఉందా?", "online.codePh":"గది కోడ్", "online.joinBtn":"చేరు",
+  "lobby.code":"గది కోడ్", "lobby.copy":"ఆహ్వాన లింక్ కాపీ చేయి", "lobby.copied":"లింక్ కాపీ అయింది", "lobby.share":"ఆహ్వానం పంపు",
+  "lobby.shareText":"నాతో అష్టా చెమ్మా ఆడు. గది కోడ్ {code}",
+  "lobby.waiting":"స్నేహితుడి కోసం ఎదురుచూపు", "lobby.joined":"చేరారు", "lobby.host":"నిర్వాహకుడు", "lobby.you":"మీరు",
+  "lobby.start":"ఆన్‌లైన్ ఆట మొదలుపెట్టు", "lobby.leave":"గది వదిలి వెళ్ళు", "lobby.keepOpen":"ఆడుతున్నంతసేపు ఈ పేజీ తెరిచే ఉంచండి. కోడ్ పంపడానికి వేరే యాప్‌కి వెళ్తే వెంటనే తిరిగి రండి.",
+  "lobby.guestWait":"మీరు {name}. నిర్వాహకుడు ఆట మొదలుపెట్టే వరకు ఆగండి.",
+  "net.connecting":"కలుపుతోంది…", "net.noRoom":"ఆ కోడ్‌తో గది లేదు. కోడ్ సరిచూడండి, నిర్వాహకుడు పేజీ తెరిచే ఉంచారో లేదో చూడండి.",
+  "net.full":"ఆ గదిలో ఖాళీ చోటు లేదు.", "net.failed":"కనెక్ట్ కాలేదు. ఇంటర్నెట్ చూడండి, లేదా మొబైల్ డేటా వంటి మరో నెట్‌వర్క్ ప్రయత్నించండి.",
+  "net.lost":"నిర్వాహకుడితో కనెక్షన్ తెగింది. మళ్ళీ ప్రయత్నిస్తోంది…", "net.ended":"నిర్వాహకుడు గదిని మూసేశారు.",
+  "net.badCode":"గది కోడ్‌లో 6 అక్షరాలు, అంకెలు ఉంటాయి.", "net.room":"గది {code}",
+  "net.offline":"కనెక్షన్ తెగింది", "net.takeover":"కంప్యూటర్ ఆడనీ", "net.waitHost":"నిర్వాహకుడి కోసం ఆగండి.",
+  "turn.of":"{name} వంతు", "turn.wins":"{name} గెలిచింది!",
+  "st.roll":"గవ్వలు వేయండి.", "st.bonus":"అదనపు వంతు. మళ్ళీ వేయండి.", "st.think":"ఆలోచిస్తోంది.", "st.tumble":"గవ్వలు దొర్లుతున్నాయి.",
+  "st.pick":"{roll} పడింది. మెరుస్తున్న పావును ఎంచుకోండి.", "st.choosing":"{roll} పడింది. పావును ఎంచుకుంటోంది.", "st.moving":"{roll} గడులు కదులుతోంది.",
+  "st.waitFor":"{name} కోసం ఎదురుచూపు.", "st.forfeit":"వరుసగా మూడుసార్లు {a} లేదా {b}. వంతు పోయింది.",
+  "st.nomoveAgain":"{roll}కి కదిలే పావు లేదు. మళ్ళీ వేయండి.", "st.nomovePass":"{roll}కి కదిలే పావు లేదు. వంతు మారుతోంది.", "st.allHome":"నాలుగు పావులూ ఇంటికి చేరాయి.",
+  "btn.roll":"గవ్వలు వేయి", "btn.ai":"కంప్యూటర్ ఆడుతోంది", "btn.over":"ఆట ముగిసింది", "btn.wait":"ఆగండి",
+  "roll.zero":"ఒక్క గవ్వా వెల్లకిలా పడలేదు: {word}, {n}", "roll.up":"{n} వెల్లకిలా", "roll.chamma":"4 వెల్లకిలా: చెమ్మా", "word.ashta":"అష్టా", "word.bara":"బారా",
+  "toast.forfeit":"వరుసగా మూడు! వంతు పోయింది", "toast.again":"కదలిక లేదు. మళ్ళీ వేయండి", "toast.pass":"కదలిక లేదు. వంతు మారింది",
+  "toast.captured":"చంపారు! మళ్ళీ వేయండి", "toast.unlocked":"చంపారు! లోపలి దారి తెరుచుకుంది", "toast.bonus":"{roll}! మళ్ళీ వేయండి", "toast.yourTurn":"మీ వంతు",
+  "badge.info":"{kind}, {side}. ఇంట్లో {home}/4, చంపినవి {captures}", "badge.friend":"ఆన్‌లైన్ స్నేహితుడు", "badge.you":"మీరు",
+  "lock.open":"తెరిచింది", "lock.closed":"మూసింది", "lock.openTip":"లోపలి దారి తెరుచుకుంది", "lock.closedTip":"లోపలికి వెళ్ళాలంటే ఒక పావును చంపాలి",
+  "log.title":"ఆట వివరాలు",
+  "log.forfeit":"{name}: {roll} పడింది. వరుసగా మూడోసారి {a} లేదా {b}, వంతు పోయింది.",
+  "log.nomove":"{name}: {roll} పడింది. కదిలే పావు లేదు.",
+  "log.move":"{name}: {roll} పడింది. పావు {pawn} → {place}.",
+  "log.capture":"{name} {victims} పావులు {n} చంపింది.", "log.unlock":"{name}కి లోపలి దారి తెరుచుకుంది.",
+  "log.home":"{name} పావు {pawn} ఇంటికి చేరింది.", "log.win":"{name} ఆట గెలిచింది!", "log.and":", ",
+  "place.home":"ఇల్లు", "place.start":"మొదటి గడి", "place.safe":"{ring} X గడి", "place.ring":"{ring}",
+  "ring.outer":"బయటి వరుస", "ring.middle":"మధ్య వరుస", "ring.inner":"లోపలి వరుస",
+  "aria.move":"పావు {pawn}ను {roll} గడులు జరుపు: {place}", "aria.capture":", చంపుతుంది", "aria.lastRoll":"చివరిగా పడింది",
+  "restart.title":"ఆటను మళ్ళీ మొదలుపెట్టాలా?", "restart.text":"ప్రస్తుత బోర్డు తుడిచిపెట్టుకుపోతుంది.", "restart.keep":"ఆట కొనసాగించు",
+  "restart.change":"ఆటగాళ్ళను మార్చు", "restart.same":"వారితోనే మళ్ళీ మొదలు", "restart.closeRoom":"గది మూసేయి",
+  "switch.title":"{mode}కి మారాలా?", "switch.text":"ప్రస్తుత ఆట తుడిచిపెట్టి, అదే ఆటగాళ్ళతో కొత్తది మొదలవుతుంది.", "switch.btn":"బోర్డు మార్చు",
+  "win.text":"నాలుగు {color} పావులూ ఇంటికి చేరాయి.", "win.rematch":"మళ్ళీ ఆడు",
+  "install.btn":"యాప్‌గా ఇన్‌స్టాల్ చేయి", "install.ios":"iPhone లేదా iPadలో: Share నొక్కి, Add to Home Screen ఎంచుకోండి.",
+  "help.goal":"మీ నాలుగు పావులనూ మధ్యలోని ఇంటికి అందరికంటే ముందు చేర్చండి.",
+  "help.boards":"రెండు బోర్డులు", "help.cowries":"గవ్వలు", "help.rolls":"పడే సంఖ్య", "help.extra":"అదనపు వంతు", "help.void":"వంతు రద్దు", "help.x":"X గడులు", "help.path":"దారి",
+  "help.c5":"4 గవ్వలు", "help.c7":"6 గవ్వలు",
+  "help.r5":"వెల్లకిలా పడిన గవ్వలే 1 నుంచి 4 (4 అంటే <b>చెమ్మా</b>). ఒక్కటీ పడకపోతే <b>అష్టా</b>, 8.", "help.r7":"వెల్లకిలా పడిన గవ్వలే 1 నుంచి 6. ఒక్కటీ పడకపోతే <b>బారా</b>, 12.",
+  "help.e5":"4 లేదా 8", "help.e7":"6 లేదా 12", "help.v5":"వరుసగా మూడోసారి 4 లేదా 8", "help.v7":"వరుసగా మూడోసారి 6 లేదా 12",
+  "help.x5":"4, మొదలు పెట్టే గడులు", "help.x7":"12",
+  "help.p5":"బయటి వరుస అపసవ్య దిశలో, లోపలి వరుస సవ్య దిశలో, ఆపై ఇల్లు", "help.p7":"బయట అపసవ్యం, మధ్య సవ్యం, లోపల అపసవ్యం, ఆపై ఇల్లు",
+  "help.paths":"దారులు", "help.pathsNote":"ఇవి కింద కూర్చున్న ఆటగాడి దారులు. మిగతావారిది ఇదే దారి, వారి వైపుకు తిప్పినది.",
+  "help.cap5":"5x5 క్లాసిక్, 25 గడులు", "help.cap7":"7x7 పెద్దది, 49 గడులు",
+  "help.both":"రెండు బోర్డులకూ",
+  "help.b1":"పడిన సంఖ్య మొత్తం ఒకే పావును జరపాలి. ఏ పావూ కదలలేకపోతే వంతు మారుతుంది (అదనపు వంతు సంఖ్య పడితే మళ్ళీ వేయవచ్చు).",
+  "help.b2":"మామూలు గడిలో ఉన్న ప్రత్యర్థి పావుపై దిగితే అది మొదటి గడికి వెళ్తుంది. మీకు మరో వంతు వస్తుంది.",
+  "help.b3":"అదనపు వంతు సంఖ్యతోనే చంపినా ఒక్క అదనపు వంతే వస్తుంది.",
+  "help.b4":"X గడులలో ఎవరినీ చంపలేరు. ఎన్ని పావులైనా కలిసి ఉండవచ్చు.",
+  "help.b5":"<b>చంపితేనే లోపలికి:</b> ఒక్కసారైనా చంపే వరకు మీ పావులు బయటి వరుసలోనే తిరుగుతాయి. మీ పేరు పక్కన తాళం ఇది చూపిస్తుంది.",
+  "help.b6":"ఇంటికి చేరాలంటే సరిగ్గా అంతే సంఖ్య పడాలి.",
+  "help.keys":"కీలు", "help.keysText":"R నొక్కితే గవ్వలు పడతాయి. 1 నుంచి 4 ఆ పావును జరుపుతాయి.", "help.back":"బోర్డుకు తిరిగి వెళ్ళు"
+},
+hi:{
+  title:"अष्टा चम्मा", "tag.5":"चार कौड़ियाँ, एक घुमावदार रास्ता", "tag.7":"छह कौड़ियाँ, एक घुमावदार रास्ता",
+  "name.0":"कुमकुम", "name.1":"हल्दी", "name.2":"मोर", "name.3":"नील",
+  "color.0":"सिंदूरी लाल", "color.1":"हल्दी पीली", "color.2":"मोरपंखी हरी", "color.3":"नीली",
+  "side.0":"नीचे की ओर", "side.1":"दाईं ओर", "side.2":"ऊपर की ओर", "side.3":"बाईं ओर",
+  "mode.label":"बोर्ड", "mode.5":"5x5 क्लासिक", "mode.7":"7x7 बड़ा",
+  "mode.note5":"4 कौड़ियाँ, 4 सुरक्षित घर, जल्दी खत्म होने वाला खेल।", "mode.note7":"6 कौड़ियाँ, 12 सुरक्षित घर, लंबा खेल।",
+  "bar.help":"कैसे खेलें", "bar.soundOn":"आवाज़ चालू", "bar.soundOff":"आवाज़ बंद", "bar.speed":"गति {n}x", "bar.restart":"फिर शुरू", "bar.lang":"भाषा",
+  "tab.local":"इसी डिवाइस पर", "tab.online":"दोस्तों के साथ ऑनलाइन",
+  "setup.lead":"बोर्ड की हर तरफ़ कौन बैठेगा, चुनें। दो से चार खिलाड़ी चाहिए। लोग इसी स्क्रीन पर बारी-बारी से खेलते हैं।",
+  "seat.human":"व्यक्ति", "seat.ai":"कंप्यूटर", "seat.off":"खाली", "seat.me":"मैं", "seat.friend":"दोस्त",
+  "setup.start":"खेल शुरू करें", "setup.need2":"कम से कम दो खिलाड़ी बैठाएँ।",
+  "save.text":"आपका {mode} का एक खेल अधूरा है। अब {name} की बारी है।", "save.online":"आप कमरा {code} चला रहे थे।",
+  "save.resume":"खेल जारी रखें", "save.discard":"हटाएँ",
+  "online.lead":"कमरा बनाएँ और कोड अपने दोस्तों को भेजें। हर कोई अपने फ़ोन या कंप्यूटर से जुड़ेगा।",
+  "online.create":"कमरा बनाएँ", "online.needFriend":"कम से कम एक जगह दोस्त पर रखें।",
+  "online.join":"कमरे का कोड है?", "online.codePh":"कमरे का कोड", "online.joinBtn":"जुड़ें",
+  "lobby.code":"कमरे का कोड", "lobby.copy":"न्योते का लिंक कॉपी करें", "lobby.copied":"लिंक कॉपी हो गया", "lobby.share":"न्योता भेजें",
+  "lobby.shareText":"मेरे साथ अष्टा चम्मा खेलो। कमरे का कोड {code}",
+  "lobby.waiting":"दोस्त का इंतज़ार", "lobby.joined":"जुड़ गए", "lobby.host":"मेज़बान", "lobby.you":"आप",
+  "lobby.start":"ऑनलाइन खेल शुरू करें", "lobby.leave":"कमरा छोड़ें", "lobby.keepOpen":"खेलते समय यह पेज खुला रखें। कोड भेजने के लिए दूसरे ऐप में जाएँ तो तुरंत लौट आएँ।",
+  "lobby.guestWait":"आप {name} हैं। मेज़बान के खेल शुरू करने का इंतज़ार करें।",
+  "net.connecting":"जोड़ा जा रहा है…", "net.noRoom":"इस कोड का कोई कमरा नहीं है। कोड जाँचें और देखें कि मेज़बान का पेज खुला है।",
+  "net.full":"उस कमरे में कोई जगह खाली नहीं है।", "net.failed":"जुड़ नहीं सके। इंटरनेट जाँचें, या मोबाइल डेटा जैसा दूसरा नेटवर्क आज़माएँ।",
+  "net.lost":"मेज़बान से संपर्क टूट गया। फिर कोशिश हो रही है…", "net.ended":"मेज़बान ने कमरा बंद कर दिया।",
+  "net.badCode":"कमरे के कोड में 6 अक्षर और अंक होते हैं।", "net.room":"कमरा {code}",
+  "net.offline":"संपर्क टूटा", "net.takeover":"कंप्यूटर को खेलने दें", "net.waitHost":"मेज़बान का इंतज़ार करें।",
+  "turn.of":"{name} की बारी", "turn.wins":"{name} जीत गया!",
+  "st.roll":"कौड़ियाँ फेंकें।", "st.bonus":"एक और बारी। फिर फेंकें।", "st.think":"सोच रहा है।", "st.tumble":"कौड़ियाँ लुढ़क रही हैं।",
+  "st.pick":"{roll} आया। चमकती गोटी चुनें।", "st.choosing":"{roll} आया। गोटी चुन रहा है।", "st.moving":"{roll} घर चल रहा है।",
+  "st.waitFor":"{name} का इंतज़ार।", "st.forfeit":"लगातार तीन बार {a} या {b}। बारी गई।",
+  "st.nomoveAgain":"{roll} से कोई गोटी नहीं चल सकती। फिर फेंकें।", "st.nomovePass":"{roll} से कोई गोटी नहीं चल सकती। बारी आगे।", "st.allHome":"चारों गोटियाँ घर पहुँच गईं।",
+  "btn.roll":"कौड़ियाँ फेंकें", "btn.ai":"कंप्यूटर खेल रहा है", "btn.over":"खेल खत्म", "btn.wait":"इंतज़ार",
+  "roll.zero":"कोई कौड़ी सीधी नहीं: {word}, {n}", "roll.up":"{n} सीधी", "roll.chamma":"4 सीधी: चम्मा", "word.ashta":"अष्टा", "word.bara":"बारा",
+  "toast.forfeit":"लगातार तीन! बारी गई", "toast.again":"कोई चाल नहीं। फिर फेंकें", "toast.pass":"कोई चाल नहीं। बारी आगे",
+  "toast.captured":"गोटी मारी! फिर फेंकें", "toast.unlocked":"गोटी मारी! अंदर का रास्ता खुला", "toast.bonus":"{roll}! फिर फेंकें", "toast.yourTurn":"आपकी बारी",
+  "badge.info":"{kind}, {side}। घर में {home}/4, मारीं {captures}", "badge.friend":"ऑनलाइन दोस्त", "badge.you":"आप",
+  "lock.open":"खुला", "lock.closed":"बंद", "lock.openTip":"अंदर का रास्ता खुला है", "lock.closedTip":"अंदर जाने के लिए एक गोटी मारें",
+  "log.title":"चालों का हिसाब",
+  "log.forfeit":"{name}: {roll} आया। लगातार तीसरी बार {a} या {b}, बारी गई।",
+  "log.nomove":"{name}: {roll} आया। कोई चाल नहीं।",
+  "log.move":"{name}: {roll} आया। गोटी {pawn} → {place}।",
+  "log.capture":"{name} ने {victims} की {n} गोटी मारी।", "log.unlock":"{name} के लिए अंदर का रास्ता खुला।",
+  "log.home":"{name} की गोटी {pawn} घर पहुँची।", "log.win":"{name} खेल जीत गया!", "log.and":" और ",
+  "place.home":"घर", "place.start":"शुरुआती खाना", "place.safe":"{ring} का X खाना", "place.ring":"{ring}",
+  "ring.outer":"बाहरी घेरा", "ring.middle":"बीच का घेरा", "ring.inner":"अंदरूनी घेरा",
+  "aria.move":"गोटी {pawn} को {roll} खाने चलाएँ: {place}", "aria.capture":", मार होगी", "aria.lastRoll":"पिछली फेंक",
+  "restart.title":"खेल फिर से शुरू करें?", "restart.text":"मौजूदा बोर्ड साफ़ हो जाएगा।", "restart.keep":"खेलते रहें",
+  "restart.change":"खिलाड़ी बदलें", "restart.same":"इन्हीं के साथ फिर शुरू", "restart.closeRoom":"कमरा बंद करें",
+  "switch.title":"{mode} पर जाएँ?", "switch.text":"मौजूदा खेल हट जाएगा और इन्हीं खिलाड़ियों के साथ नया शुरू होगा।", "switch.btn":"बोर्ड बदलें",
+  "win.text":"चारों {color} गोटियाँ घर पहुँच गईं।", "win.rematch":"फिर खेलें",
+  "install.btn":"ऐप की तरह इंस्टॉल करें", "install.ios":"iPhone या iPad पर: Share दबाएँ, फिर Add to Home Screen चुनें।",
+  "help.goal":"अपनी चारों गोटियाँ सबसे पहले बीच के घर में पहुँचाएँ।",
+  "help.boards":"दोनों बोर्ड", "help.cowries":"कौड़ियाँ", "help.rolls":"अंक", "help.extra":"एक और बारी", "help.void":"बारी रद्द", "help.x":"X खाने", "help.path":"रास्ता",
+  "help.c5":"4 कौड़ियाँ", "help.c7":"6 कौड़ियाँ",
+  "help.r5":"सीधी पड़ी कौड़ियाँ 1 से 4 (4 यानी <b>चम्मा</b>)। एक भी सीधी न हो तो <b>अष्टा</b>, 8।", "help.r7":"सीधी पड़ी कौड़ियाँ 1 से 6। एक भी सीधी न हो तो <b>बारा</b>, 12।",
+  "help.e5":"4 या 8", "help.e7":"6 या 12", "help.v5":"लगातार तीसरी बार 4 या 8", "help.v7":"लगातार तीसरी बार 6 या 12",
+  "help.x5":"4, शुरुआती खाने", "help.x7":"12",
+  "help.p5":"बाहरी घेरा घड़ी की उलटी दिशा में, अंदरूनी घेरा सीधी दिशा में, फिर घर", "help.p7":"बाहर उलटी, बीच में सीधी, अंदर उलटी दिशा, फिर घर",
+  "help.paths":"रास्ते", "help.pathsNote":"ये नीचे बैठे खिलाड़ी के रास्ते हैं। बाकी खिलाड़ियों का यही रास्ता घूमा हुआ है।",
+  "help.cap5":"5x5 क्लासिक, 25 खाने", "help.cap7":"7x7 बड़ा, 49 खाने",
+  "help.both":"दोनों बोर्ड पर",
+  "help.b1":"पूरे अंक से एक ही गोटी चलाएँ। कोई गोटी न चल सके तो बारी आगे जाती है (अतिरिक्त बारी वाले अंक पर फिर फेंकते हैं)।",
+  "help.b2":"सादे खाने में विरोधी की गोटी पर पहुँचें तो वह अपने शुरुआती खाने में लौट जाती है। आपको एक और बारी मिलती है।",
+  "help.b3":"अतिरिक्त बारी वाले अंक से गोटी मारने पर भी एक ही अतिरिक्त बारी मिलती है।",
+  "help.b4":"X खानों में कोई गोटी नहीं मारी जाती और कितनी भी गोटियाँ साथ रह सकती हैं।",
+  "help.b5":"<b>मारो तभी अंदर:</b> एक बार गोटी मारने तक आपकी गोटियाँ बाहरी घेरे में ही घूमती हैं। नाम के पास का ताला यही बताता है।",
+  "help.b6":"घर पहुँचने के लिए ठीक उतना ही अंक चाहिए।",
+  "help.keys":"कुंजियाँ", "help.keysText":"R से कौड़ियाँ फेंकें। 1 से 4 से वह गोटी चलाएँ।", "help.back":"बोर्ड पर लौटें"
+}
+};
+
+let lang = "en";
+function t(key, vars){
+  let s = LANGS[lang][key];
+  if (s === undefined) s = LANGS.en[key];
+  return vars ? s.replace(/\{(\w+)\}/g, (m, k) => k in vars ? vars[k] : m) : s;
+}
+const playerName = seat => t("name." + seat);
+
+/* =================================================================
+   6. SETTINGS AND SYNTHESIZED AUDIO (Web Audio API)
+================================================================= */
+const settings = {muted:false, speed:1, mode:7, types:["human","off","ai","off"], onlineTypes:["human","off","friend","off"], lang:null};
 try { Object.assign(settings, JSON.parse(localStorage.getItem("ashta-settings") || "{}")); } catch (e) {}
 function saveSettings(){ try { localStorage.setItem("ashta-settings", JSON.stringify(settings)); } catch (e) {} }
 
@@ -699,8 +1141,9 @@ const Sound = {
   }
 };
 
+
 /* =================================================================
-   5. DRAWING HELPERS
+   7. DRAWING HELPERS
 ================================================================= */
 const $ = id => document.getElementById(id);
 const el = (cls, parent, tag = "div") => {
@@ -814,14 +1257,6 @@ function buildShells(){
   });
 }
 
-/* =================================================================
-   6. UI STATE AND RENDERING
-================================================================= */
-let G = null;              // current game, or null on the setup screen
-let pawnEls = [];          // pawnEls[player][pawn]
-let shells = [];
-let turnMoves = [];        // legal moves while a person is choosing
-
 /** Where `n` pawns sit inside one square: offsets and size, in cell units. */
 function stackLayout(n){
   if (n === 1) return {size:.64, spots:[[0,0]]};
@@ -844,10 +1279,25 @@ function place(node, sq, size = .64, dx = 0, dy = 0){
   node.style.width = node.style.height = (size * CELL) + "%";
 }
 
-/** Position every pawn. `skip` is a pawn that is mid-walk and placed separately. */
+
+/* =================================================================
+   8. SCREEN STATE AND RENDERING
+   S is the true state of the match. V is what the screen shows, which
+   trails S while animations play.
+================================================================= */
+let S = null, V = null;
+let epoch = 0;             // bumped whenever a match starts or ends; old animations then stop
+let queue = [], animating = false;
+let pawnEls = [], shells = [], turnMoves = [], lastRoll = null, statusMsg = null;
+
+const offline = () => !net.role;
+/** Only the host (or a single device) decides dice and computer moves. */
+const isAuthority = () => net.role !== "guest";
+const controls = player => net.role === "guest" ? player.seat === net.seat : player.type === "human";
+
 function renderPawns(skip){
   const groups = new Map();
-  G.players.forEach((p, pi) => p.pawns.forEach((idx, j) => {
+  V.players.forEach((p, pi) => p.pawns.forEach((idx, j) => {
     const node = pawnEls[pi][j];
     if (node === skip) return;
     const k = keyOf(R.paths[p.seat][idx]);
@@ -862,7 +1312,7 @@ function renderPawns(skip){
 
 function buildPawns(){
   const layer = $("pawnLayer"); layer.innerHTML = "";
-  pawnEls = G.players.map(p => p.pawns.map((_, j) => {
+  pawnEls = V.players.map(p => p.pawns.map((_, j) => {
     const node = el("pawn", layer);
     node.innerHTML = pawnSVG(p.seat, j + 1);
     return node;
@@ -871,45 +1321,89 @@ function buildPawns(){
 
 function renderPlayers(){
   const box = $("players"); box.innerHTML = "";
-  G.players.forEach((p, pi) => {
-    const row = el("badge" + (pi === G.turn ? " active" : ""), box);
+  V.players.forEach((p, pi) => {
+    const row = el("badge" + (pi === V.turn ? " active" : ""), box);
     const home = p.pawns.filter(i => i === R.home).length;
+    let kind = t(p.type === "ai" ? "seat.ai" : p.type === "friend" ? "badge.friend" : "seat.human");
+    if (net.role && controls(p)) kind = t("badge.you");
     row.innerHTML = `${pawnSVG(p.seat, "")}
-      <div><b>${NAMES[p.seat]}</b><small>${p.type === "ai" ? "Computer" : "Person"}, ${SIDES[p.seat].toLowerCase()} seat. ${home}/4 home, ${p.captures} captured</small></div>
-      <div class="lock${p.unlocked ? " open" : ""}" title="${p.unlocked ? "Inner rings unlocked" : "Capture a pawn to unlock the inner rings"}">${lockSVG(p.unlocked)}<span>${p.unlocked ? "Open" : "Locked"}</span></div>`;
+      <div><b></b><small></small></div>
+      <div class="lock${p.unlocked ? " open" : ""}">${lockSVG(p.unlocked)}<span></span></div>`;
+    row.querySelector("b").textContent = playerName(p.seat);
+    row.querySelector("small").textContent = t("badge.info", {kind, side:t("side." + p.seat), home, captures:p.captures});
+    const lock = row.querySelector(".lock");
+    lock.title = t(p.unlocked ? "lock.openTip" : "lock.closedTip");
+    lock.querySelector("span").textContent = t(p.unlocked ? "lock.open" : "lock.closed");
+    if (net.role === "host" && p.type === "friend" && !isConnected(p.seat)){
+      const away = el("away", row);
+      away.innerHTML = "<span></span><button type='button' class='btn'></button>";
+      away.firstChild.textContent = t("net.offline");
+      away.lastChild.textContent = t("net.takeover");
+      away.lastChild.onclick = () => setSeatType(p.seat, "ai");
+    }
   });
 }
 
-function setStatus(text){ $("status").textContent = text; }
+/** Status text is kept as a key so a language change can redraw it. */
+function setStatus(key, vars){
+  statusMsg = [key, vars];
+  $("status").textContent = key ? t(key, vars && vars.seat !== undefined ? {...vars, name:playerName(vars.seat)} : vars) : "";
+}
+
 function renderTurn(){
-  const p = G.players[G.turn];
+  const p = V.players[V.turn];
   $("turnIcon").innerHTML = pawnSVG(p.seat, "");
-  $("turnName").textContent = NAMES[p.seat] + "'s turn";
-  const humanRoll = G.phase === "roll" && p.type === "human";
-  $("rollBtn").disabled = !humanRoll;
-  $("rollBtn").textContent = G.phase === "over" ? "Game over" : p.type === "ai" ? "Computer is playing" : "Roll the cowries";
+  $("turnName").textContent = t(V.phase === "over" ? "turn.wins" : "turn.of", {name:playerName(p.seat)});
+  const canRoll = V.phase === "roll" && controls(p) && p.type !== "ai" && !animating && !queue.length && !net.sent;
+  $("rollBtn").disabled = !canRoll;
+  $("rollBtn").textContent = t(V.phase === "over" ? "btn.over" : p.type === "ai" ? "btn.ai" : controls(p) ? "btn.roll" : "btn.wait");
 }
 
-function addLog(seat, text, big){
-  const li = document.createElement("li");
-  if (big) li.className = "big";
-  li.innerHTML = `<i style="background:${HEX[seat]}"></i><span></span>`;
-  li.lastChild.textContent = text;
-  $("log").prepend(li);
-  while ($("log").children.length > 120) $("log").lastChild.remove();
+function renderRoll(){
+  $("rollValue").textContent = lastRoll ? lastRoll.roll : "-";
+  $("rollSub").textContent = !lastRoll ? ""
+    : lastRoll.ups === 0 ? t("roll.zero", {word:t(R.zero === 8 ? "word.ashta" : "word.bara"), n:R.zero})
+    : R.shells === 4 && lastRoll.ups === 4 ? t("roll.chamma") : t("roll.up", {n:lastRoll.ups});
 }
 
-function describe(seat, idx){
-  if (idx === R.home) return "Home";
-  if (idx === 0) return "the start square";
-  const ring = R.ringNames[R.ringStarts.filter(start => idx >= start).length];
-  return (isSafe(R, R.paths[seat][idx]) ? "an X square, " : "the ") + ring;
+function placeText(seat, p){
+  if (p.home) return t("place.home");
+  if (p.start) return t("place.start");
+  const ring = t("ring." + (R.ringNames.length === 2 ? ["outer","inner"] : ["outer","middle","inner"])[p.ring]);
+  return t(p.safe ? "place.safe" : "place.ring", {ring});
 }
 
-function toast(text){
-  const t = el("toast", $("fxLayer"));
-  t.textContent = text;
-  setTimeout(() => t.remove(), 1400 / settings.speed);
+function logText(e){
+  const vars = {...e.p, name:playerName(e.seat)};
+  if (e.k === "move") vars.place = placeText(e.seat, e.p);
+  if (e.p.victims) vars.victims = e.p.victims.map(playerName).join(t("log.and"));
+  return t("log." + e.k, vars);
+}
+
+function renderLog(){
+  const list = $("log"); list.innerHTML = "";
+  for (let i = V.log.length - 1; i >= 0; i--){
+    const e = V.log[i], li = el(e.big ? "big" : "", list, "li");
+    li.innerHTML = `<i style="background:${HEX[e.seat]}"></i><span></span>`;
+    li.lastChild.textContent = logText(e);
+  }
+}
+
+function renderNetBar(){
+  $("netBar").hidden = !net.role;
+  if (net.role) $("netRoom").textContent = t("net.room", {code:net.code});
+  $("netWarn").textContent = net.role === "guest" && !net.linked ? t("net.lost") : "";
+}
+
+function renderAll(){
+  if (!V) return;
+  renderPawns(); renderTurn(); renderPlayers(); renderLog(); renderRoll(); renderNetBar();
+}
+
+function toast(key, vars){
+  const note = el("toast", $("fxLayer"));
+  note.textContent = t(key, vars);
+  setTimeout(() => note.remove(), 1400 / settings.speed);
 }
 
 /* ---- choosing a move ---- */
@@ -924,7 +1418,7 @@ function clearChoices(){
 function drawMarks(focus){
   const layer = $("markLayer"); layer.innerHTML = "";
   if (!turnMoves.length) return;
-  const seat = G.players[G.turn].seat;
+  const seat = V.players[V.turn].seat;
   turnMoves.forEach(m => {
     const mark = el("mark" + (m.captures.length ? " capture" : "") + (focus && focus.to === m.to ? " focus" : ""), layer);
     const c = centreOf(m.square);
@@ -941,209 +1435,191 @@ function drawMarks(focus){
   }
 }
 
-function showChoices(moves){
+function showChoices(){
   clearChoices();
-  turnMoves = moves;
-  const me = G.players[G.turn];
-  moves.forEach(m => pawnEls[G.turn][m.pawn].classList.add("ready"));
+  turnMoves = legalMoves(V, V.turn, V.roll);
+  const me = V.players[V.turn];
+  turnMoves.forEach(m => pawnEls[V.turn][m.pawn].classList.add("ready"));
   const done = new Set();   // pawns on the same square move identically: one button each square
-  moves.forEach(m => {
+  turnMoves.forEach(m => {
     if (done.has(m.from)) return;
     done.add(m.from);
-    const sq = R.paths[me.seat][m.from], c = centreOf(sq);
+    const c = centreOf(R.paths[me.seat][m.from]);
     const b = el("hit", $("hitLayer"), "button");
     b.type = "button";
     b.style.left = (c.x - CELL / 2) + "%"; b.style.top = (c.y - CELL / 2) + "%";
-    b.setAttribute("aria-label", `Move pawn ${m.pawn + 1} ${G.roll} squares to ${describe(me.seat, m.to)}${m.captures.length ? ", capturing" : ""}`);
+    const ring = R.ringStarts.filter(start => m.to >= start).length;
+    const where = placeText(me.seat, {ring, home:m.to === R.home, start:m.to === 0, safe:isSafe(R, m.square)});
+    b.setAttribute("aria-label", t("aria.move", {pawn:m.pawn + 1, roll:V.roll, place:where}) + (m.captures.length ? t("aria.capture") : ""));
     b.onpointerenter = b.onfocus = () => drawMarks(m);
     b.onpointerleave = b.onblur = () => drawMarks();
-    b.onclick = () => { Sound.unlock(); performMove(m); };
+    b.onclick = () => { Sound.unlock(); submit({t:"move", pawn:m.pawn}); };
   });
   drawMarks();
 }
 
 /* =================================================================
-   7. TURN FLOW
-   Every await is followed by a check that the same game is still on,
-   so restarting mid-animation is safe.
+   9. PLAYING ACTIONS
+   submit()  a person on this device wants to act
+   commit()  apply an action to the true state and queue its animation
+   pump()    play queued animations one at a time
+   settle()  screen has caught up: offer the next choice
 ================================================================= */
 const dialogOpen = () => !!document.querySelector("dialog[open]");
-/** Delay scaled by the speed setting; time stands still while a dialog is open. */
+/** Delay scaled by speed. In a local game time stands still while a dialog is open. */
 async function sleep(ms){
-  await new Promise(r => setTimeout(r, ms / settings.speed));
-  while (G && G.phase !== "over" && dialogOpen()) await new Promise(r => setTimeout(r, 120));
+  const hurry = queue.length > 2 ? 3 : 1;      // catch up if a remote screen falls behind
+  await new Promise(r => setTimeout(r, ms / settings.speed / hurry));
+  while (offline() && S && S.phase !== "over" && dialogOpen()) await new Promise(r => setTimeout(r, 120));
 }
 
-function startGame(){
-  G = newGame(settings.types, settings.mode);
-  R = rulesOf(G); CELL = 100 / R.size;
-  $("setup").hidden = true; $("game").hidden = false; $("restartBtn").hidden = false;
-  $("log").innerHTML = ""; $("fxLayer").innerHTML = "";
-  $("rollValue").textContent = "-"; $("rollSub").textContent = "";
-  buildBoard(); shells = buildShells(); buildPawns(); clearChoices(); renderPawns();
-  startTurn();
-}
-
-function showSetup(){
-  G = null;
-  $("setup").hidden = false; $("game").hidden = true; $("restartBtn").hidden = true;
-  renderSeats();
-}
-
-async function startTurn(){
-  const g = G;
-  g.phase = "roll"; g.roll = null;
-  const p = g.players[g.turn];
-  renderTurn(); renderPlayers();
-  setStatus(p.type === "ai" ? "Thinking." : g.streak ? "Bonus turn. Roll again." : "Roll the cowries.");
-  if (p.type === "ai"){
-    await sleep(650);
-    if (g !== G) return;
-    performRoll();
-  }
-}
-
-/** `forced` lets automated tests choose the number; play always leaves it empty. */
-async function performRoll(forced){
-  const g = G;
-  if (!g || g.phase !== "roll") return;
-  g.phase = "rolling"; g.started = true;
-  renderTurn();
-  setStatus("The shells are tumbling.");
-
-  // Throw the shells. Each lands mouth up with even odds.
-  let faces = Array.from({length:R.shells}, () => Math.random() < 0.5);
-  if (forced) faces = faces.map((_, i) => i < forced % R.zero);
-  const ups = faces.filter(Boolean).length;
-  const roll = ups === 0 ? R.zero : ups;
-  const [lowBonus, highBonus] = R.bonus;
-
-  await animateShells(g, faces);
-  if (g !== G) return;
-
-  g.roll = roll;
-  const p = g.players[g.turn], name = NAMES[p.seat];
-  $("rollValue").textContent = roll;
-  $("rollSub").textContent = ups === 0 ? `No shell mouth up: ${R.zeroName}, ${R.zero}`
-    : R.shells === 4 && ups === 4 ? "4 mouth up: Chamma" : `${ups} mouth up`;
-  g.streak = isBonusRoll(R, roll) ? g.streak + 1 : 0;
-
-  if (g.streak === 3){
-    addLog(p.seat, `${name} rolled ${roll}, the third ${lowBonus} or ${highBonus} in a row. Turn forfeited.`, true);
-    setStatus(`Three ${lowBonus}s or ${highBonus}s in a row. Turn forfeited.`);
-    toast("Three in a row! Turn lost");
-    g.phase = "wait";
-    await sleep(1500);
-    if (g === G) endTurn();
+function submit(action){
+  if (!S || animating || queue.length || S.phase === "over") return;
+  if (!controls(S.players[S.turn]) || S.players[S.turn].type === "ai") return;
+  if (S.phase !== action.t) return;                       // "roll" or "move"
+  if (net.role === "guest"){
+    if (net.sent || !net.linked) return;
+    net.sent = true;
+    sendHost({type:"intent", id:S.id, seq:S.seq, action});
+    clearChoices(); renderTurn();
     return;
   }
-
-  const moves = legalMoves(g, g.turn, roll);
-  if (!moves.length){
-    const again = isBonusRoll(R, roll);
-    addLog(p.seat, `${name} rolled ${roll}. No valid move.`);
-    setStatus(`No valid move for ${roll}. ${again ? "Roll again." : "Passing the turn."}`);
-    toast(again ? "No move. Roll again" : "No move. Turn passes");
-    g.phase = "wait";
-    await sleep(1500);
-    if (g !== G) return;
-    if (again) startTurn(); else endTurn();
-    return;
-  }
-
-  g.phase = "choose";
-  if (p.type === "ai"){
-    setStatus(`Rolled ${roll}. Choosing a pawn.`);
-    await sleep(450);
-    if (g === G) performMove(chooseAIMove(g, g.turn, moves));
-  } else {
-    setStatus(`Rolled ${roll}. Pick a glowing pawn.`);
-    showChoices(moves);
-  }
+  if (action.t === "roll") action = {t:"roll", faces:throwShells(S.mode)};
+  commit(action);
 }
 
-async function animateShells(g, faces){
-  const duration = 900 / settings.speed;
-  const spots = R.shellSpots;
+function commit(action){
+  const result = reduce(S, action);
+  if (!result) return false;
+  if (net.role === "host") broadcast({type:"action", id:S.id, seq:S.seq, action});
+  S = result.state;
+  saveMatch();
+  queue.push(result);
+  pump();
+  return true;
+}
+
+async function pump(){
+  if (animating) return;
+  animating = true;
+  const mine = epoch;
+  clearChoices(); renderTurn();
+  while (queue.length){
+    const item = queue.shift();
+    await animate(item, mine);
+    if (mine !== epoch) return;            // another match took over
+    V = item.state;
+    renderAll();
+  }
+  animating = false;
+  settle();
+}
+
+async function settle(){
+  if (!V || animating) return;
+  renderAll();
+  clearChoices();
+  if (V.phase === "over") return showWin();
+  const p = V.players[V.turn], rolling = V.phase === "roll";
+  if (p.type === "ai"){
+    setStatus(rolling ? "st.think" : "st.choosing", {roll:V.roll});
+    if (!isAuthority()) return;
+    const mine = epoch, seq = S.seq;
+    await sleep(rolling ? 650 : 450);
+    if (mine !== epoch || S.seq !== seq || S.players[S.turn].type !== "ai") return;
+    commit(rolling ? {t:"roll", faces:throwShells(S.mode)}
+                   : {t:"move", pawn:chooseAIMove(S, S.turn, legalMoves(S, S.turn, S.roll)).pawn});
+  } else if (controls(p)){
+    if (rolling) setStatus(V.streak ? "st.bonus" : "st.roll");
+    else { setStatus("st.pick", {roll:V.roll}); if (!net.sent) showChoices(); }
+  } else setStatus("st.waitFor", {seat:p.seat});
+}
+
+async function animate({state, events}, mine){
+  const turnBefore = V.turn;
+  for (const ev of events){
+    if (ev.e === "roll"){
+      setStatus("st.tumble");
+      await animateShells(ev.faces);
+      if (mine !== epoch) return;
+      lastRoll = {roll:ev.roll, ups:ev.ups};
+      renderRoll();
+    } else if (ev.e === "forfeit"){
+      setStatus("st.forfeit", {a:R.bonus[0], b:R.bonus[1]});
+      toast("toast.forfeit");
+      await sleep(1500);
+    } else if (ev.e === "nomove"){
+      setStatus(ev.again ? "st.nomoveAgain" : "st.nomovePass", {roll:ev.roll});
+      toast(ev.again ? "toast.again" : "toast.pass");
+      await sleep(1500);
+    } else if (ev.e === "move"){
+      await animateMove(ev, state, mine);
+    }
+    if (mine !== epoch) return;
+  }
+  // tell a remote player when it becomes their turn
+  const next = state.players[state.turn];
+  if (net.role && state.phase === "roll" && controls(next) && turnBefore !== state.turn) toast("toast.yourTurn");
+}
+
+async function animateShells(faces){
+  const duration = 900 / settings.speed, mine = epoch, spots = R.shellSpots;
   Sound.rattle(duration / 1000, shells.length);
-  const rest = i => {
-    const [x, y] = spots[i];
-    return {x:x + Math.random() * 8 - 4, y:y + Math.random() * 8 - 4, rot:Math.random() * 100 - 50};
-  };
   shells.forEach((s, i) => {
-    const r = rest(i);
-    s.style.left = r.x + "%"; s.style.top = r.y + "%";
-    s.style.transform = `rotate(${r.rot}deg)`;
+    const [x, y] = spots[i];
+    const rot = Math.random() * 100 - 50;
+    s.style.left = (x + Math.random() * 8 - 4) + "%"; s.style.top = (y + Math.random() * 8 - 4) + "%";
+    s.style.transform = `rotate(${rot}deg)`;
     if (s.animate){
       const jump = () => `translate(${Math.random() * 60 - 30}px, ${Math.random() * 50 - 35}px) rotate(${Math.random() * 540 - 270}deg) scale(${1 + Math.random() * .25})`;
-      s.animate([{transform:jump()}, {transform:jump()}, {transform:jump()}, {transform:`rotate(${r.rot}deg)`}],
+      s.animate([{transform:jump()}, {transform:jump()}, {transform:jump()}, {transform:`rotate(${rot}deg)`}],
                 {duration:duration * (0.82 + Math.random() * 0.18), easing:"ease-out"});
     }
   });
   const flicker = setInterval(() => shells.forEach(s => s.classList.toggle("down", Math.random() < 0.5)), 80);
   await sleep(720);
   clearInterval(flicker);
-  if (g !== G) return;
+  if (mine !== epoch) return;
   shells.forEach((s, i) => s.classList.toggle("down", !faces[i]));
   await sleep(220);
 }
 
-async function performMove(move){
-  const g = G;
-  if (!g || g.phase !== "choose") return;
-  g.phase = "moving";
-  const pi = g.turn, p = g.players[pi], name = NAMES[p.seat];
+async function animateMove(ev, after, mine){
+  const {move, pi, seat, roll} = ev;
   const node = pawnEls[pi][move.pawn];
-  clearChoices();
-  setStatus(`Moving ${g.roll}.`);
+  setStatus("st.moving", {roll});
 
   // Walk square by square.
-  const stepMs = g.roll > 6 ? 150 : 210;
+  const stepMs = roll > 6 ? 150 : 210;
   node.style.setProperty("--move", (stepMs / settings.speed) + "ms");
   node.classList.add("moving");
   renderPawns(node);
   for (const i of move.steps){
     node.classList.remove("hop"); void node.offsetWidth; node.classList.add("hop");
-    place(node, R.paths[p.seat][i]);
+    place(node, R.paths[seat][i]);
     Sound.tap();
     await sleep(stepMs);
-    if (g !== G) return;
+    if (mine !== epoch) return;
   }
   node.classList.remove("hop", "moving");
-
-  const result = applyMove(g, pi, move);
-  addLog(p.seat, `${name} rolled ${g.roll}: pawn ${move.pawn + 1} moved to ${describe(p.seat, move.to)}.`);
+  V = after;                                   // pawns now sit where the state says
 
   if (move.captures.length){
-    await animateCapture(g, move);
-    if (g !== G) return;
-    const victims = [...new Set(move.captures.map(c => NAMES[g.players[c.player].seat]))].join(" and ");
-    addLog(p.seat, `${name} captured ${move.captures.length} ${victims} pawn${move.captures.length > 1 ? "s" : ""}.`, true);
-    if (result.unlockedNow) addLog(p.seat, `${name} unlocked the inner rings.`, true);
-  } else {
-    renderPawns();
-  }
-  if (result.reachedHome){
-    Sound.home();
-    addLog(p.seat, `${name} brought pawn ${move.pawn + 1} Home.`, true);
-  }
-  renderPlayers();
+    await animateCapture(move, mine);
+    if (mine !== epoch) return;
+  } else renderPawns();
+  if (ev.reachedHome) Sound.home();
+  renderPlayers(); renderLog();
 
-  if (result.won) return finishGame(g);
-
-  if (move.captures.length || isBonusRoll(R, g.roll)){
-    toast(move.captures.length ? (result.unlockedNow ? "Captured! Inner rings open" : "Captured! Roll again") : `${g.roll}! Roll again`);
-    g.phase = "wait";
+  if (ev.won) return;
+  if (ev.again){
+    if (move.captures.length) toast(ev.unlockedNow ? "toast.unlocked" : "toast.captured");
+    else toast("toast.bonus", {roll});
     await sleep(move.captures.length ? 500 : 350);
-    if (g === G) startTurn();
-  } else {
-    g.phase = "wait";
-    await sleep(280);
-    if (g === G) endTurn();
-  }
+  } else await sleep(280);
 }
 
-async function animateCapture(g, move){
+async function animateCapture(move, mine){
   const victims = move.captures.map(c => pawnEls[c.player][c.pawn]);
   const burst = el("burst", $("fxLayer")), c = centreOf(move.square);
   burst.style.left = (c.x - CELL / 2) + "%"; burst.style.top = (c.y - CELL / 2) + "%";
@@ -1151,7 +1627,7 @@ async function animateCapture(g, move){
   Sound.chime();
   victims.forEach(n => { n.style.setProperty("--move", (320 / settings.speed) + "ms"); n.classList.add("struck"); });
   await sleep(340);
-  if (g !== G) return;
+  if (mine !== epoch) return;
   victims.forEach(n => {
     n.classList.remove("struck"); void n.offsetWidth;
     n.style.setProperty("--move", (650 / settings.speed) + "ms");
@@ -1163,24 +1639,75 @@ async function animateCapture(g, move){
   victims.forEach(n => { n.classList.remove("fly"); n.style.removeProperty("--move"); });
 }
 
-function endTurn(){
-  if (!G || G.phase === "over") return;
-  G.streak = 0;
-  G.turn = (G.turn + 1) % G.players.length;
-  startTurn();
+/* =================================================================
+   10. STARTING, SAVING AND RESUMING A MATCH
+================================================================= */
+function openMatch(state){
+  epoch++; queue = []; animating = false; net.sent = false;
+  S = state; V = state;
+  R = MODES[S.mode]; CELL = 100 / R.size;
+  turnMoves = [];
+  lastRoll = S.phase === "move" ? {roll:S.roll, ups:S.roll === R.zero ? 0 : S.roll} : null;
+  if ($("winDlg").open) $("winDlg").close();
+  $("setup").hidden = true; $("game").hidden = false; $("restartBtn").hidden = net.role === "guest";
+  $("fxLayer").innerHTML = "";
+  syncToolbar();
+  buildBoard(); shells = buildShells(); buildPawns(); clearChoices();
+  settle();
 }
 
-function finishGame(g){
-  g.phase = "over"; g.winner = g.turn;
-  const p = g.players[g.turn], name = NAMES[p.seat];
-  addLog(p.seat, `${name} wins the game!`, true);
-  setStatus("All four pawns are Home.");
-  renderTurn(); renderPlayers();
-  $("turnName").textContent = name + " wins!";
+/** A fresh match with these seats. The host also tells everyone else. */
+function startMatch(types, mode){
+  const state = newMatch(types, mode);
+  if (net.role === "host"){
+    net.started = true;
+    net.conns.forEach(c => send(c.conn, {type:"start", state, you:c.seat}));
+  }
+  openMatch(state);
+  saveMatch();
+}
+
+function closeMatch(){
+  epoch++; queue = []; animating = false;
+  S = V = null;
+  document.querySelectorAll("dialog[open]").forEach(d => d.close());
+  $("setup").hidden = false; $("game").hidden = true; $("restartBtn").hidden = true;
+  syncToolbar();
+}
+
+const SAVE_KEY = "ashta-save";
+function saveMatch(){
+  if (!S || net.role === "guest") return;
+  try {
+    if (S.phase === "over") localStorage.removeItem(SAVE_KEY);
+    else localStorage.setItem(SAVE_KEY, JSON.stringify({state:S, host:net.role === "host" ? {code:net.code, owners:net.owners} : null}));
+  } catch (e) {}
+}
+function loadSave(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY));
+    const state = raw && sanitizeState(raw.state);
+    if (!state || state.phase === "over") return null;
+    const host = raw.host && ROOM_CODE.test(raw.host.code) ? {code:raw.host.code, owners:{...raw.host.owners}} : null;
+    return {state, host};
+  } catch (e) { return null; }
+}
+function clearSave(){ try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+
+function resumeSaved(){
+  const save = loadSave();
+  if (!save) return renderSetup();
+  if (save.host) hostRoom(save);
+  else openMatch(save.state);
+}
+
+function showWin(){
+  const p = V.players[V.winner];
+  setStatus("st.allHome");
+  renderTurn();
+  if ($("winDlg").open) return;
   Sound.fanfare();
-  $("winPawn").innerHTML = pawnSVG(p.seat, "");
-  $("winTitle").textContent = name + " wins!";
-  $("winText").textContent = `All four ${COLOR_WORDS[p.seat]} pawns are Home.`;
+  fillWin();
   const dlg = $("winDlg");
   dlg.querySelectorAll(".petal").forEach(n => n.remove());
   for (let i = 0; i < 44; i++){
@@ -1193,34 +1720,470 @@ function finishGame(g){
   }
   dlg.showModal();
 }
+function fillWin(){
+  if (!V || V.phase !== "over") return;
+  const p = V.players[V.winner];
+  $("winPawn").innerHTML = pawnSVG(p.seat, "");
+  $("winTitle").textContent = t("turn.wins", {name:playerName(p.seat)});
+  $("winText").textContent = t("win.text", {color:t("color." + p.seat)});
+  const guest = net.role === "guest";
+  $("rematchBtn").hidden = guest;
+  $("winSetupBtn").textContent = t(guest ? "lobby.leave" : net.role ? "restart.closeRoom" : "restart.change");
+}
 
 /* =================================================================
-   8. SETUP SCREEN, DIALOGS, CONTROLS
+   11. ONLINE PLAY
+   Devices connect directly to each other (WebRTC) using PeerJS. A free
+   public PeerJS server only introduces them. The host is in charge: it
+   throws the shells, runs computer players and checks every request.
+   Friends send requests; the host replies with actions that every screen
+   applies with the same reduce() function.
 ================================================================= */
-function renderSeats(){
-  const rules = MODES[settings.mode];
-  $("modeNote").textContent = settings.mode === 5
-    ? "4 cowries, 4 safe squares, a quicker game."
-    : "6 cowries, 12 safe squares, a longer game.";
-  const box = $("seats"); box.innerHTML = "";
-  [0, 1, 2, 3].forEach(seat => {
-    const row = el("seat", box);
-    row.innerHTML = `${pawnSVG(seat, "")}<div><b>${NAMES[seat]}</b><span>${SIDES[seat]} seat, ${COLOR_WORDS[seat]}</span></div>`;
-    const seg = el("seg", row);
-    seg.setAttribute("role", "group"); seg.setAttribute("aria-label", NAMES[seat]);
-    [["human","Person"], ["ai","Computer"], ["off","Empty"]].forEach(([value, label]) => {
-      const b = el("", seg, "button");
-      b.type = "button"; b.textContent = label;
-      b.setAttribute("aria-pressed", settings.types[seat] === value);
-      b.onclick = () => {
-        settings.types[seat] = value; saveSettings(); renderSeats();
-        $("seats").children[seat].querySelectorAll("button")[["human","ai","off"].indexOf(value)].focus();
-      };
-    });
+const ROOM_PREFIX = "ashtachamma-";
+const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";     // no 0/O or 1/I
+const ROOM_CODE = /^[A-HJ-NP-Z2-9]{6}$/;
+const PUBLIC_URL = "https://yashashvi-allula.github.io/ashta-chamma/";
+
+const net = {role:null, peer:null, code:"", seat:null, started:false, sent:false, linked:false,
+             conns:new Map(), owners:{}, seats:[], mode:7, hostConn:null, timer:null, lastHeard:0, msg:null};
+
+/** Identifies this tab, so a friend who drops out or reloads gets the same seat back. */
+function deviceId(){
+  let id;
+  try { id = sessionStorage.getItem("ashta-device"); } catch (e) {}
+  if (!/^[a-z0-9]{6,20}$/.test(id || "")){
+    id = Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4);
+    try { sessionStorage.setItem("ashta-device", id); } catch (e) {}
+  }
+  return id;
+}
+
+function loadScript(src){
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = resolve; s.onerror = () => { s.remove(); reject(new Error(src)); };
+    document.head.appendChild(s);
   });
-  const count = settings.types.filter(t => t !== "off").length;
+}
+/** The library is only fetched when somebody chooses to play online. */
+async function loadPeer(){
+  if (window.Peer) return;
+  try { await loadScript("vendor/peerjs.min.js"); }
+  catch (e) { await loadScript("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"); }
+}
+/* window.ASHTA_PEER lets tests point at their own introduction server. */
+const makePeer = id => id ? new Peer(id, window.ASHTA_PEER) : new Peer(window.ASHTA_PEER);
+
+function netMessage(key){
+  net.msg = key || null;
+  $("netMsg").textContent = key ? t(key) : "";
+}
+
+function send(conn, data){ if (conn && conn.open) { try { conn.send(data); } catch (e) {} } }
+const broadcast = data => net.conns.forEach(c => send(c.conn, data));
+const sendHost = data => send(net.hostConn, data);
+const isConnected = seat => [...net.conns.values()].some(c => c.seat === seat && c.online);
+
+/** Drop every connection and forget the room. */
+function resetNet(){
+  clearInterval(net.timer);
+  const peer = net.peer;
+  Object.assign(net, {role:null, peer:null, code:"", seat:null, started:false, sent:false, linked:false,
+                      conns:new Map(), owners:{}, seats:[], hostConn:null, timer:null, msg:null});
+  if (peer) setTimeout(() => peer.destroy(), 250);      // let a goodbye message leave first
+}
+
+function leaveRoom(){
+  if (net.role === "host") broadcast({type:"end"});
+  else if (net.role === "guest") sendHost({type:"leave"});
+  if (net.role === "host" && S) clearSave();
+  setRoomInAddress(null);
+  resetNet();
+  closeMatch();
+  netMessage(null);
+  renderSetup();
+}
+
+function setRoomInAddress(code){
+  try {
+    const url = new URL(location.href);
+    if (code) url.searchParams.set("room", code); else url.searchParams.delete("room");
+    history.replaceState(null, "", url);
+  } catch (e) {}
+}
+
+/* ---------------- host ---------------- */
+function randomCode(){
+  return Array.from({length:6}, () => ROOM_ALPHABET[Math.floor(Math.random() * ROOM_ALPHABET.length)]).join("");
+}
+
+async function hostRoom(save, attempt = 0){
+  resetNet();
+  net.role = "host";
+  net.code = save ? save.host.code : randomCode();
+  if (save){
+    net.owners = save.host.owners;
+    net.started = true;
+    net.seats = [0, 1, 2, 3].map(seat => (save.state.players.find(p => p.seat === seat) || {type:"off"}).type);
+    net.mode = save.state.mode;
+  } else {
+    net.seats = settings.onlineTypes.slice();
+    net.mode = settings.mode;
+  }
+  netMessage("net.connecting"); renderSetup();
+  const session = net.code;
+  try { await loadPeer(); } catch (e) { return failRoom("net.failed"); }
+  if (net.role !== "host" || net.code !== session) return;
+
+  const peer = net.peer = makePeer(ROOM_PREFIX + net.code);
+  let opened = false;
+  peer.on("open", () => {
+    if (peer !== net.peer) return;
+    netMessage(null);
+    if (opened) return;              // re-registered after a dropout
+    opened = true;
+    net.linked = true;
+    net.timer = setInterval(checkFriends, 2000);
+    if (save) openMatch(save.state);
+    renderSetup();
+  });
+  peer.on("connection", conn => {
+    conn.on("data", msg => { if (peer === net.peer) hostReceive(conn, msg); });
+    conn.on("close", () => { if (peer === net.peer) friendGone(conn); });
+  });
+  peer.on("disconnected", () => { if (peer === net.peer && !peer.destroyed) setTimeout(() => peer === net.peer && !peer.destroyed && peer.reconnect(), 1500); });
+  peer.on("error", err => {
+    if (peer !== net.peer || opened) return;
+    // After a reload the server may hold the old name for a few seconds.
+    if (err.type === "unavailable-id" && attempt < 8){
+      peer.destroy();
+      setTimeout(() => { if (net.peer === peer) hostRoom(save, attempt + 1); }, 2000);
+    } else failRoom("net.failed");
+  });
+}
+
+function failRoom(key){
+  setRoomInAddress(null);
+  resetNet();
+  closeMatch();
+  renderSetup();
+  netMessage(key);
+}
+
+function hostReceive(conn, msg){
+  if (!msg || typeof msg !== "object") return;
+  if (msg.type === "hello") return welcome(conn, String(msg.id));
+  const friend = net.conns.get(conn.friendId);
+  if (!friend || friend.conn !== conn) return;
+  friend.heard = Date.now();
+  if (!friend.online) setOnline(friend, true);
+
+  if (msg.type === "ping") send(conn, {type:"pong", seq:S ? S.seq : -1, id:S ? S.id : ""});
+  else if (msg.type === "resync" && S) send(conn, {type:"sync", state:S, you:friend.seat});
+  else if (msg.type === "leave") friendLeft(conn.friendId);
+  else if (msg.type === "intent" && S){
+    const p = S.players[S.turn], action = msg.action || {};
+    const fresh = msg.id === S.id && msg.seq === S.seq && p.seat === friend.seat && p.type === "friend";
+    let done = false;
+    if (fresh && action.t === "roll" && S.phase === "roll") done = commit({t:"roll", faces:throwShells(S.mode)});
+    else if (fresh && action.t === "move" && S.phase === "move") done = commit({t:"move", pawn:Number(action.pawn)});
+    if (!done) send(conn, {type:"sync", state:S, you:friend.seat});
+  }
+}
+
+function welcome(conn, id){
+  if (!/^[a-z0-9]{6,20}$/.test(id)) return;
+  let seat = net.owners[id];
+  if (seat === undefined){
+    const taken = Object.values(net.owners);
+    seat = [0, 1, 2, 3].find(s => net.seats[s] === "friend" && !taken.includes(s));
+  }
+  if (seat === undefined){
+    // someone rejoining in a new tab may take over a seat whose owner is away
+    const away = Object.keys(net.owners).find(other => !isConnected(net.owners[other]));
+    if (away){ seat = net.owners[away]; delete net.owners[away]; net.conns.delete(away); }
+  }
+  if (seat === undefined){
+    send(conn, {type:"full"});
+    setTimeout(() => conn.close(), 500);
+    return;
+  }
+  net.owners[id] = seat;
+  const old = net.conns.get(id);
+  conn.friendId = id;
+  net.conns.set(id, {conn, seat, online:true, heard:Date.now()});
+  if (old && old.conn !== conn) old.conn.close();
+
+  if (net.started && S){
+    // a returning friend takes their seat back from the computer
+    if (S.players.some(p => p.seat === seat && p.type === "ai")) setSeatType(seat, "friend");
+    send(conn, {type:"start", state:S, you:seat});
+    saveMatch(); renderPlayers(); settle();
+  } else sendLobby();
+  renderSetup();
+}
+
+function setOnline(friend, online){
+  friend.online = online;
+  if (net.started){
+    // a friend who is back takes over again from the computer
+    if (online && S && S.players.some(p => p.seat === friend.seat && p.type === "ai")) setSeatType(friend.seat, "friend");
+    if (V) renderPlayers();
+    return;
+  }
+  // in the lobby an absent friend simply gives up the seat
+  if (!online) for (const [id, f] of net.conns) if (f === friend){ net.conns.delete(id); delete net.owners[id]; }
+  sendLobby(); renderSetup();
+}
+
+function friendGone(conn){
+  const friend = net.conns.get(conn.friendId);
+  if (friend && friend.conn === conn) setOnline(friend, false);
+}
+
+/** A friend who chooses to leave frees the seat in the lobby; mid-game it just shows as away. */
+function friendLeft(id){
+  const friend = net.conns.get(id);
+  if (!friend) return;
+  setOnline(friend, false);
+}
+
+/** Phones do not always report a lost link, so watch for silence too. */
+function checkFriends(){
+  net.conns.forEach(friend => { if (friend.online && Date.now() - friend.heard > 14000) setOnline(friend, false); });
+}
+
+function sendLobby(){
+  if (net.role !== "host" || net.started) return;
+  const joined = [0, 1, 2, 3].map(isConnected);
+  net.conns.forEach(c => send(c.conn, {type:"lobby", mode:net.mode, seats:net.seats, joined, you:c.seat}));
+}
+
+/** The host can hand an absent friend's seat to the computer, and give it back. */
+function setSeatType(seat, type){
+  if (!S) return;
+  const patch = state => ({...state, players:state.players.map(p => p.seat === seat ? {...p, type} : p)});
+  const shownIsTrue = V === S;
+  S = patch(S);
+  V = shownIsTrue ? S : patch(V);
+  queue.forEach(item => { item.state = patch(item.state); });
+  broadcast({type:"seat", seat, kind:type});
+  saveMatch();
+  if (!animating) settle(); else renderPlayers();
+}
+
+const lobbyReady = () => net.seats.every((type, seat) => type !== "friend" || isConnected(seat));
+
+function startOnline(){
+  if (net.role !== "host" || !lobbyReady()) return;
+  startMatch(net.seats, net.mode);
+}
+
+/* ---------------- friend (guest) ---------------- */
+async function joinRoom(code){
+  code = String(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!ROOM_CODE.test(code)) return netMessage("net.badCode");
+  resetNet();
+  net.role = "guest"; net.code = code;
+  netMessage("net.connecting"); renderSetup();
+  try { await loadPeer(); } catch (e) { return failRoom("net.failed"); }
+  if (net.role !== "guest" || net.code !== code) return;
+
+  const peer = net.peer = makePeer();
+  net.joinStarted = Date.now();
+  peer.on("open", () => { if (peer === net.peer) connectHost(); });
+  peer.on("disconnected", () => { if (peer === net.peer && !peer.destroyed) setTimeout(() => peer === net.peer && !peer.destroyed && peer.reconnect(), 1500); });
+  peer.on("error", err => {
+    if (peer !== net.peer || net.seat !== null) return;          // once seated, the timer retries
+    if (err.type === "peer-unavailable") failRoom("net.noRoom");
+    else if (err.type !== "disconnected") failRoom("net.failed");
+  });
+  net.lastHeard = Date.now();
+  net.timer = setInterval(guestTick, 3000);
+}
+
+function connectHost(){
+  const old = net.hostConn;
+  const conn = net.hostConn = net.peer.connect(ROOM_PREFIX + net.code, {reliable:true});
+  if (old) old.close();
+  conn.on("open", () => { if (conn === net.hostConn) send(conn, {type:"hello", id:deviceId()}); });
+  conn.on("data", msg => { if (conn === net.hostConn) guestReceive(msg); });
+  conn.on("close", () => { if (conn === net.hostConn) setLinked(false); });
+}
+
+function setLinked(linked){
+  if (net.linked === linked) return;
+  net.linked = linked;
+  if (!linked) net.sent = false;
+  if (V) { renderNetBar(); renderTurn(); }
+  else netMessage(linked ? null : "net.lost");
+}
+
+function guestTick(){
+  if (net.role !== "guest" || !net.peer) return;
+  if (net.hostConn && net.hostConn.open) sendHost({type:"ping"});
+  const quiet = Date.now() - net.lastHeard;
+  if (net.seat === null && Date.now() - net.joinStarted > 30000) return failRoom("net.failed");
+  if (quiet > 10000){
+    setLinked(false);
+    if (!net.peer.destroyed && !net.peer.disconnected){ net.lastHeard = Date.now() - 4000; connectHost(); }
+    else if (!net.peer.destroyed) net.peer.reconnect();
+  }
+}
+
+function guestReceive(msg){
+  if (!msg || typeof msg !== "object") return;
+  net.lastHeard = Date.now();
+  setLinked(true);
+  if (msg.type === "lobby"){
+    net.seat = msg.you | 0;
+    net.seats = msg.seats.map(s => ["human","ai","friend"].includes(s) ? s : "off");
+    net.joined = msg.joined.map(Boolean);
+    net.mode = msg.mode === 5 ? 5 : 7;
+    net.started = false;
+    netMessage(null);
+    setRoomInAddress(net.code);
+    if (V) closeMatch();
+    renderSetup();
+  } else if (msg.type === "start" || msg.type === "sync"){
+    const state = sanitizeState(msg.state);
+    if (!state) return;
+    net.seat = msg.you | 0; net.started = true;
+    netMessage(null);
+    setRoomInAddress(net.code);
+    openMatch(state);
+  } else if (msg.type === "action" && S){
+    if (msg.id !== S.id || msg.seq > S.seq) return sendHost({type:"resync"});
+    if (msg.seq < S.seq) return;
+    net.sent = false;
+    if (!commit(msg.action)) sendHost({type:"resync"});
+  } else if (msg.type === "pong"){
+    // if this screen missed something, ask for the whole board again
+    if (S && msg.id && (msg.id !== S.id || msg.seq !== S.seq) && !animating && !queue.length) sendHost({type:"resync"});
+  } else if (msg.type === "seat" && S){
+    setSeatType(msg.seat | 0, ["ai","friend","human"].includes(msg.kind) ? msg.kind : "ai");
+  } else if (msg.type === "full") failRoom("net.full");
+  else if (msg.type === "end") failRoom("net.ended");
+}
+
+/* A phone that slept or switched apps reconnects as soon as it is looked at again. */
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !net.peer || net.peer.destroyed) return;
+  if (net.peer.disconnected) net.peer.reconnect();
+  if (net.role === "guest") guestTick();
+  if (net.role === "host") net.conns.forEach(c => { c.heard = Date.now(); });
+});
+
+/* =================================================================
+   12. SETUP SCREEN, DIALOGS, CONTROLS, INSTALL
+================================================================= */
+let tab = "local";
+let installPrompt = null;
+
+/** A row of choice buttons for one seat. */
+function seatRow(box, seat, types, options){
+  const row = el("seat", box);
+  row.innerHTML = `${pawnSVG(seat, "")}<div><b></b><span></span></div>`;
+  row.querySelector("b").textContent = playerName(seat);
+  row.querySelector("span").textContent = `${t("side." + seat)}, ${t("color." + seat)}`;
+  const seg = el("seg", row);
+  seg.setAttribute("role", "group"); seg.setAttribute("aria-label", playerName(seat));
+  options.forEach(([value, key], i) => {
+    const b = el("", seg, "button");
+    b.type = "button"; b.textContent = t(key);
+    b.setAttribute("aria-pressed", types[seat] === value);
+    b.onclick = () => {
+      types[seat] = value; saveSettings(); renderSetup();
+      $(box.id).children[seat].querySelectorAll("button")[i].focus();
+    };
+  });
+}
+
+function renderSetup(){
+  if (V) return;
+  const inRoom = !!net.role;
+  if (inRoom) tab = "online";
+  const mode = net.role ? net.mode : settings.mode;
+
+  const save = inRoom ? null : loadSave();
+  $("resumeCard").hidden = !save;
+  if (save){
+    const s = save.state;
+    $("resumeText").textContent = t("save.text", {mode:t("mode." + s.mode), name:playerName(s.players[s.turn].seat)})
+      + (save.host ? " " + t("save.online", {code:save.host.code}) : "");
+  }
+
+  $("playTabs").hidden = inRoom;
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === tab));
+  $("modeRow").hidden = net.role === "guest";
+  $("modeNote").textContent = t("mode.note" + mode);
+  $("localPane").hidden = tab !== "local";
+  $("onlinePane").hidden = tab !== "online";
+  $("onlineSetup").hidden = inRoom;
+  const inLobby = net.role === "host" ? net.linked : net.role === "guest" && net.seat !== null;
+  $("lobby").hidden = !inLobby;
+  $("cancelBtn").hidden = !inRoom || inLobby;
+
+  const seats = $("seats"); seats.innerHTML = "";
+  [0, 1, 2, 3].forEach(seat => seatRow(seats, seat, settings.types, [["human","seat.human"], ["ai","seat.ai"], ["off","seat.off"]]));
+  const count = settings.types.filter(x => x !== "off").length;
   $("startBtn").disabled = count < 2;
-  $("setupNote").textContent = count < 2 ? "Seat at least two players." : "";
+  $("setupNote").textContent = count < 2 ? t("setup.need2") : "";
+
+  const online = $("onlineSeats"); online.innerHTML = "";
+  [0, 1, 2, 3].forEach(seat => seatRow(online, seat, settings.onlineTypes, [["human","seat.me"], ["friend","seat.friend"], ["ai","seat.ai"], ["off","seat.off"]]));
+  const players = settings.onlineTypes.filter(x => x !== "off").length;
+  const friends = settings.onlineTypes.includes("friend");
+  $("createBtn").disabled = players < 2 || !friends;
+  $("createNote").textContent = players < 2 ? t("setup.need2") : friends ? "" : t("online.needFriend");
+
+  if (inLobby) renderLobby();
+  $("netMsg").textContent = net.msg ? t(net.msg) : "";
+  renderInstall();
+}
+
+function renderLobby(){
+  const host = net.role === "host";
+  $("lobbyCode").textContent = net.code;
+  $("copyBtn").textContent = t("lobby.copy");
+  $("shareBtn").hidden = !navigator.share;
+  $("startOnlineBtn").hidden = !host;
+  $("startOnlineBtn").disabled = host && !lobbyReady();
+  $("lobbyWait").textContent = host ? t("lobby.keepOpen") : t("lobby.guestWait", {name:playerName(net.seat)});
+  const list = $("lobbyList"); list.innerHTML = "";
+  net.seats.forEach((type, seat) => {
+    if (type === "off") return;
+    const joined = host ? isConnected(seat) : net.joined[seat];
+    const you = host ? type === "human" : seat === net.seat;
+    const state = type === "ai" ? t("seat.ai") : you ? t("lobby.you") : type === "human" ? t("lobby.host")
+      : joined ? t("lobby.joined") : t("lobby.waiting");
+    const row = el("badge" + (type === "friend" && !joined ? " pending" : ""), list);
+    row.innerHTML = `${pawnSVG(seat, "")}<div><b></b><small></small></div>`;
+    row.querySelector("b").textContent = playerName(seat);
+    row.querySelector("small").textContent = state;
+  });
+}
+
+const inviteLink = () => (location.protocol.startsWith("http") ? location.origin + location.pathname : PUBLIC_URL) + "?room=" + net.code;
+
+/* ---- rules dialog ---- */
+function buildHelp(){
+  const row = (label, key) => `<tr><th scope="row">${t(label)}</th><td>${t("help." + key + "5")}</td><td>${t("help." + key + "7")}</td></tr>`;
+  $("helpBody").innerHTML = `
+    <p>${t("help.goal")}</p>
+    <h3>${t("help.boards")}</h3>
+    <table class="modes"><thead><tr><th></th><th scope="col">${t("mode.5")}</th><th scope="col">${t("mode.7")}</th></tr></thead><tbody>
+      ${row("help.cowries","c")}${row("help.rolls","r")}${row("help.extra","e")}${row("help.void","v")}${row("help.x","x")}${row("help.path","p")}
+    </tbody></table>
+    <h3>${t("help.paths")}</h3><p>${t("help.pathsNote")}</p>
+    <div class="diagrams">
+      <figure data-mode="5"><svg id="path5" viewBox="0 0 50 50" role="img" aria-label="${t("help.cap5")}"></svg><figcaption>${t("help.cap5")}</figcaption></figure>
+      <figure data-mode="7"><svg id="path7" viewBox="0 0 70 70" role="img" aria-label="${t("help.cap7")}"></svg><figcaption>${t("help.cap7")}</figcaption></figure>
+    </div>
+    <h3>${t("help.both")}</h3>
+    <ul>${[1,2,3,4,5,6].map(i => `<li>${t("help.b" + i)}</li>`).join("")}</ul>
+    <h3>${t("help.keys")}</h3><p>${t("help.keysText")}</p>`;
+  drawPathDiagram(5); drawPathDiagram(7);
 }
 
 /** A small map of the bottom player's spiral for the rules dialog. */
@@ -1246,72 +2209,148 @@ function drawPathDiagram(mode){
 
 /* ---- board mode ---- */
 let pendingMode = null;    // mode waiting for "Switch board" to be confirmed
+const currentMode = () => S ? S.mode : net.role ? net.mode : settings.mode;
 
 function applyMode(mode){
-  settings.mode = mode; saveSettings(); syncToolbar();
-  if (G) startGame();      // a fresh match with the same players
-  else renderSeats();
+  settings.mode = mode; saveSettings();
+  if (net.role === "host"){ net.mode = mode; }
+  if (S) startMatch([0, 1, 2, 3].map(seat => (S.players.find(p => p.seat === seat) || {type:"off"}).type), mode);
+  else { sendLobby(); syncToolbar(); renderSetup(); }
 }
 
 /** Switch straight away unless that would throw away a match in progress. */
 function requestMode(mode){
-  if (mode === (G ? G.mode : settings.mode)) return;
-  if (G && G.started && G.phase !== "over"){
+  if (net.role === "guest" || mode === currentMode()) return;
+  if (S && S.seq > 0 && S.phase !== "over"){
     pendingMode = mode;
-    $("modeTitle").textContent = `Switch to ${MODES[mode].name}?`;
+    $("modeTitle").textContent = t("switch.title", {mode:t("mode." + mode)});
     $("modeDlg").showModal();
   } else applyMode(mode);
 }
 
+/* ---- toolbar and language ---- */
+function setLabel(id, text){
+  const b = $(id);
+  b.querySelector(".txt").textContent = text;
+  b.setAttribute("aria-label", text);
+  b.title = text;
+}
 function syncToolbar(){
-  $("tagline").textContent = MODES[settings.mode].tagline;
-  $("soundBtn").textContent = settings.muted ? "Sound off" : "Sound on";
+  const mode = currentMode();
+  $("tagline").textContent = t("tag." + mode);
+  setLabel("helpBtn", t("bar.help"));
+  setLabel("soundBtn", t(settings.muted ? "bar.soundOff" : "bar.soundOn"));
+  $("soundBtn").classList.toggle("muted", settings.muted);
   $("soundBtn").setAttribute("aria-pressed", !settings.muted);
-  $("speedBtn").textContent = `Speed ${settings.speed}x`;
-  document.querySelectorAll("button[data-mode]").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.mode) === settings.mode));
+  setLabel("speedBtn", t("bar.speed", {n:settings.speed}));
+  $("speedBtn").querySelector(".ico").textContent = settings.speed + "x";
+  setLabel("restartBtn", t("bar.restart"));
+  document.querySelectorAll("button[data-mode]").forEach(b => {
+    b.setAttribute("aria-pressed", Number(b.dataset.mode) === mode);
+    b.disabled = net.role === "guest";
+  });
 }
 
-$("startBtn").onclick = () => { Sound.unlock(); startGame(); window.scrollTo(0, 0); };
-$("rollBtn").onclick = () => {
-  Sound.unlock();
-  if (G && G.phase === "roll" && G.players[G.turn].type === "human") performRoll();
+function applyLanguage(){
+  document.documentElement.lang = lang;
+  document.title = t("title");
+  document.querySelectorAll("[data-i18n]").forEach(n => { n.textContent = t(n.dataset.i18n); });
+  $("codeInput").placeholder = t("online.codePh");
+  $("codeInput").setAttribute("aria-label", t("online.codePh"));
+  $("langSelect").value = lang;
+  $("langSelect").setAttribute("aria-label", t("bar.lang"));
+  $("rollValue").setAttribute("aria-label", t("aria.lastRoll"));
+  $("restartQuitBtn").textContent = t(net.role ? "restart.closeRoom" : "restart.change");
+  buildHelp();
+  syncToolbar();
+  netMessage(net.msg);
+  if (V){
+    renderAll(); fillWin();
+    if (statusMsg) setStatus(...statusMsg);
+    if (turnMoves.length) showChoices();
+  } else renderSetup();
+}
+
+/* ---- install as an app ---- */
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isAppleTouch = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
+
+function renderInstall(){
+  const canPrompt = !!installPrompt && !isStandalone();
+  const hint = !canPrompt && isAppleTouch() && !isStandalone() && location.protocol === "https:";
+  $("installBox").hidden = !canPrompt && !hint;
+  $("installBtn").hidden = !canPrompt;
+  $("installHint").hidden = !hint;
+}
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; renderInstall(); });
+window.addEventListener("appinstalled", () => { installPrompt = null; renderInstall(); });
+
+/* ---- wiring ---- */
+$("startBtn").onclick = () => { Sound.unlock(); resetNet(); startMatch(settings.types, settings.mode); window.scrollTo(0, 0); };
+$("resumeBtn").onclick = () => { Sound.unlock(); resumeSaved(); window.scrollTo(0, 0); };
+$("discardBtn").onclick = () => { clearSave(); renderSetup(); };
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; netMessage(null); renderSetup(); });
+$("createBtn").onclick = () => { Sound.unlock(); hostRoom(null); };
+$("joinForm").onsubmit = e => { e.preventDefault(); Sound.unlock(); joinRoom($("codeInput").value); };
+$("startOnlineBtn").onclick = () => { Sound.unlock(); startOnline(); window.scrollTo(0, 0); };
+$("leaveBtn").onclick = leaveRoom;
+$("cancelBtn").onclick = leaveRoom;
+$("netLeaveBtn").onclick = () => net.role === "host" ? $("restartDlg").showModal() : leaveRoom();
+$("copyBtn").onclick = async () => {
+  try { await navigator.clipboard.writeText(inviteLink()); $("copyBtn").textContent = t("lobby.copied"); }
+  catch (e) { $("lobbyWait").textContent = inviteLink(); }
 };
+$("shareBtn").onclick = () => navigator.share({title:t("title"), text:t("lobby.shareText", {code:net.code}), url:inviteLink()}).catch(() => {});
+$("rollBtn").onclick = () => { Sound.unlock(); submit({t:"roll"}); };
 $("soundBtn").onclick = () => { settings.muted = !settings.muted; saveSettings(); syncToolbar(); Sound.unlock(); Sound.tap(); };
 $("speedBtn").onclick = () => { settings.speed = settings.speed === 1 ? 2 : 1; saveSettings(); syncToolbar(); };
+$("langSelect").onchange = () => { lang = settings.lang = $("langSelect").value; saveSettings(); applyLanguage(); };
 document.querySelectorAll("button[data-mode]").forEach(b => b.onclick = () => requestMode(Number(b.dataset.mode)));
 $("switchBtn").onclick = () => { $("modeDlg").close(); applyMode(pendingMode); };
 $("helpBtn").onclick = () => {
-  const mode = G ? G.mode : settings.mode;
-  document.querySelectorAll(".diagrams figure").forEach(f => f.classList.toggle("current", Number(f.dataset.mode) === mode));
+  document.querySelectorAll(".diagrams figure").forEach(f => f.classList.toggle("current", Number(f.dataset.mode) === currentMode()));
   $("helpDlg").showModal();
   $("helpDlg").scrollTop = 0;
 };
-$("restartBtn").onclick = () => $("restartDlg").showModal();
+$("restartBtn").onclick = () => {
+  $("restartQuitBtn").textContent = t(net.role ? "restart.closeRoom" : "restart.change");
+  $("restartDlg").showModal();
+};
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
-$("againBtn").onclick = () => { $("restartDlg").close(); startGame(); };
-$("newSetupBtn").onclick = () => { $("restartDlg").close(); showSetup(); };
-$("rematchBtn").onclick = () => { $("winDlg").close(); Sound.unlock(); startGame(); };
-$("winSetupBtn").onclick = () => { $("winDlg").close(); showSetup(); };
+
+const sameSeats = () => [0, 1, 2, 3].map(seat => (S.players.find(p => p.seat === seat) || {type:"off"}).type);
+function quitMatch(){
+  if (net.role) return leaveRoom();
+  clearSave(); closeMatch(); renderSetup();
+}
+$("againBtn").onclick = () => { $("restartDlg").close(); startMatch(sameSeats(), S.mode); };
+$("restartQuitBtn").onclick = () => { $("restartDlg").close(); quitMatch(); };
+$("rematchBtn").onclick = () => { $("winDlg").close(); Sound.unlock(); startMatch(sameSeats(), S.mode); };
+$("winSetupBtn").onclick = () => { $("winDlg").close(); quitMatch(); };
 
 document.addEventListener("keydown", e => {
-  if (!G || dialogOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
-  const p = G.players[G.turn];
-  if (p.type !== "human") return;
-  if (e.key.toLowerCase() === "r" && G.phase === "roll" && !e.repeat){ Sound.unlock(); performRoll(); }
-  if (G.phase === "choose"){
-    const move = turnMoves.find(m => m.pawn === Number(e.key) - 1);
-    if (move){ Sound.unlock(); performMove(move); }
-  }
+  if (!V || dialogOpen() || e.ctrlKey || e.metaKey || e.altKey || e.target.matches("input, select")) return;
+  if (e.key.toLowerCase() === "r" && !e.repeat){ Sound.unlock(); submit({t:"roll"}); }
+  const move = turnMoves.find(m => m.pawn === Number(e.key) - 1);
+  if (move){ Sound.unlock(); submit({t:"move", pawn:move.pawn}); }
 });
 
 /* ---- boot ---- */
-if (!Array.isArray(settings.types) || settings.types.length !== 4) settings.types = ["human","off","ai","off"];
+const validSeats = (list, kinds) => Array.isArray(list) && list.length === 4 && list.every(x => kinds.includes(x));
+if (!validSeats(settings.types, ["human","ai","off"])) settings.types = ["human","off","ai","off"];
+if (!validSeats(settings.onlineTypes, ["human","friend","ai","off"])) settings.onlineTypes = ["human","off","friend","off"];
 if (settings.speed !== 2) settings.speed = 1;
 if (!MODES[settings.mode]) settings.mode = 7;
-syncToolbar();
-drawPathDiagram(5);
-drawPathDiagram(7);
-renderSeats();
+lang = LANGS[settings.lang] ? settings.lang
+     : ["te","hi"].find(code => (navigator.language || "").startsWith(code)) || "en";
+applyLanguage();
+
+const invited = new URLSearchParams(location.search).get("room");
+if (invited){ tab = "online"; $("codeInput").value = invited.toUpperCase().slice(0, 6); joinRoom(invited); }
+
+if ("serviceWorker" in navigator && (location.protocol === "https:" || ["localhost","127.0.0.1"].includes(location.hostname))){
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
 </script>
 </body>
 </html>

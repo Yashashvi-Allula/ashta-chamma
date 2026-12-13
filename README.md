@@ -2,28 +2,37 @@
 
 **[Play it in your browser](https://yashashvi-allula.github.io/ashta-chamma/)**
 
-The traditional Indian cowrie-shell race game (also known as Chowka Bhara or Ashta Chemma), playable in a web browser. Two to four players, each a person or the computer, on a **5x5 Classic** or **7x7 Grand** board.
+The traditional Indian cowrie-shell race game (also known as Chowka Bhara or Ashta Chemma), playable in a web browser. Two to four players on a **5x5 Classic** or **7x7 Grand** board.
 
-The whole game is one file, [`index.html`](index.html): plain HTML, CSS and JavaScript with no build step and nothing to install.
+- Play on one screen, against the computer, or **online with friends** using a room code
+- **English, Telugu and Hindi**
+- **Save and resume** a match
+- **Install** it on a phone and play offline
+
+The game itself is [`index.html`](index.html): plain HTML, CSS and JavaScript with no build step.
 
 ![7x7 Grand board during a four-player game](screenshots/board-7x7.jpg)
 
 | Setup screen | 5x5 Classic |
 | --- | --- |
 | ![Setup screen](screenshots/setup.jpg) | ![5x5 Classic board](screenshots/board-5x5.jpg) |
+| **Online lobby** | **In Telugu** |
+| ![Online lobby with a room code](screenshots/online-lobby.jpg) | ![The game in Telugu](screenshots/telugu.jpg) |
 
 ## How to run it
 
-**On your computer:** download `index.html` and open it in a recent version of Chrome, Edge, Firefox or Safari. The game works offline; only the two decorative fonts need internet, and it falls back to system fonts without them.
+**In the browser:** open **https://yashashvi-allula.github.io/ashta-chamma/**.
 
-**As a website with GitHub Pages:**
+**Install on a phone:**
 
-1. Open the repository's **Settings**, then **Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Pick the `main` branch and the `/ (root)` folder, then **Save**.
-4. After a minute or two the game is at `https://<your-username>.github.io/<repository-name>/`.
+- **Android (Chrome):** press **Install as an app** on the setup screen, or use the browser menu and choose **Add to Home screen**.
+- **iPhone or iPad (Safari):** tap **Share**, then **Add to Home Screen**.
 
-On a free GitHub account, Pages works only for public repositories.
+Open it once with internet. After that, single-device play works offline. Online play always needs internet.
+
+**From a download:** `index.html` also runs on its own when opened in a recent browser. Online play then fetches the connection library from the internet.
+
+**Your own copy on GitHub Pages:** open the repository's **Settings**, then **Pages**, choose **Deploy from a branch**, pick `main` and `/ (root)`, and press **Save**. Invite links use the address the game is opened from.
 
 ## How to use it
 
@@ -33,7 +42,32 @@ On a free GitHub account, Pages works only for public repositories.
 4. On your turn, press **Roll the cowries**.
 5. Press one of the glowing pawns. Hover over it first (or move to it with Tab) to see the path and landing square.
 
-People share one screen and take turns. There is no online play between separate devices.
+## Playing online with friends
+
+**The host**
+
+1. Choose **Online with friends**.
+2. Set each seat to **Me**, **Friend**, **Computer** or **Empty**.
+3. Press **Create room**, then send the 6-character code or the invite link to your friends.
+4. When every friend seat shows **Joined**, press **Start online game**.
+
+**Friends** open the invite link, or choose **Online with friends**, type the code and press **Join**.
+
+Good to know:
+
+- The host's page runs the match, so the host must keep it open. A host who reloads can press **Resume match**, and friends reconnect by themselves.
+- A friend who reloads or loses signal gets the same seat back. While they are away, the host can press **Let computer play**.
+- Only the host can change the board or restart.
+- Devices connect to each other directly (WebRTC) through the free public [PeerJS](https://peerjs.com/) service, which introduces them. There is no game server, account or cost. Some office, college or mobile networks block this kind of connection; if joining fails, try another network.
+- Anyone who has the room code can take a free friend seat, so share it only with the people you want to play with.
+
+## Saving and resuming
+
+The match is saved in your browser after every roll and move. If you close or reload the page, press **Resume match** on the setup screen. Saves stay on that device. Finishing a match, **Discard** or **Change players** removes the save.
+
+## Languages
+
+Use the menu in the top corner to switch between English, తెలుగు and हिन्दी at any time, including mid-match. Each player online can use a different language.
 
 | Seat | Colour | Pawn shape |
 | --- | --- | --- |
@@ -42,21 +76,21 @@ People share one screen and take turns. There is no online play between separate
 | Mor (top) | Peacock green | Diamond |
 | Neel (left) | Indigo blue | Hexagon |
 
-Turns go anti-clockwise around the board: bottom, right, top, left.
+People on one device share the screen and take turns. Turns go anti-clockwise around the board: bottom, right, top, left.
 
 ### Controls
 
 | Control | What it does |
 | --- | --- |
 | 5x5 / 7x7 | Switches the board and starts a new match with the same players. Asks first if a match is under way. |
-| How to play | Rules and path diagrams. The game pauses while it is open. |
+| How to play | Rules and path diagrams. A single-device game pauses while it is open. |
 | Sound on / off | Mutes or unmutes all sounds. |
 | Speed 1x / 2x | Speeds up computer turns and animations. |
-| Restart | Restart with the same players, or go back to change them. |
+| Restart | Restart with the same players, or go back to change them. Online, only the host can. |
 | `R` key | Roll. |
 | `1` to `4` keys | Move that pawn. |
 
-The board mode, seats, sound and speed are remembered in your browser. A match in progress is not saved, so reloading the page ends it.
+The board mode, seats, language, sound and speed are remembered in your browser. On narrow phone screens the toolbar shows icons instead of words.
 
 ## Rules
 
@@ -161,17 +195,32 @@ It then plays the highest score. In simulated games it beat a player moving at r
 
 ## How the code is organised
 
-Everything is in `index.html`, in numbered sections:
+| File | Purpose |
+| --- | --- |
+| `index.html` | The whole game |
+| `manifest.webmanifest`, `icons/` | Install as an app |
+| `sw.js` | Offline support |
+| `vendor/peerjs.min.js` | [PeerJS](https://github.com/peers/peerjs) 1.5.4, MIT licence, used for online play |
+
+`index.html` is in numbered sections:
 
 | Section | Contents |
 | --- | --- |
 | 1 | Board modes and the hardcoded paths for all four seats |
 | 2 | Rules engine (no screen code): legal moves, captures, winning |
 | 3 | Computer player |
-| 4 | Settings and sounds, generated with the Web Audio API (no audio files) |
-| 5 | Drawing the board, pawns and cowries |
-| 6 | Screen state: players, move log, move previews |
-| 7 | Turn flow and animations |
-| 8 | Setup screen, dialogs and controls |
+| 4 | Turns: one function that applies a roll or a move to the match |
+| 5 | English, Telugu and Hindi text |
+| 6 | Settings and sounds, generated with the Web Audio API (no audio files) |
+| 7 | Drawing the board, pawns and cowries |
+| 8 | Screen state: players, move log, move previews |
+| 9 | Playing actions and animations |
+| 10 | Starting, saving and resuming |
+| 11 | Online play |
+| 12 | Setup screen, dialogs, controls and install |
+
+The host of an online game throws the cowries and checks each request. Every screen then applies the same action with the same function, so they stay in step.
 
 To change a board, edit its entry in `MODES` and its path array (`PATHS_5` or `PATHS_7`).
+
+To add a language, add a block to `LANGS` with the same keys and an `<option>` to the language menu. When you change files that are cached for offline use, raise the `CACHE` name in `sw.js`.
